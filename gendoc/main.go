@@ -707,7 +707,7 @@ func formatUsageDesc(s string) string {
 	m := usageMatch.FindAllStringSubmatch(s, -1)
 
 	for _, v := range m {
-		title := strings.TrimSpace(v[1])
+		title := strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(v[1]), "#"))
 		descp := strings.TrimSpace(v[2])
 
 		rr = append(rr, fmt.Sprintf("### %s\n\n%s", title, descp))

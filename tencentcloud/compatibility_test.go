@@ -1228,3 +1228,146 @@ func TestTKEClusterAttachmentReadAllowsNonRunningStateForDestroy(t *testing.T) {
 	}
 }
 
+func TestCAMAuthorizationResourcesRegistered(t *testing.T) {
+	p := Provider()
+	if err := p.InternalValidate(); err != nil {
+		t.Fatalf("Provider().InternalValidate() failed: %v", err)
+	}
+	for _, name := range []string{
+		"tencentcloudenterprise_cam_policy",
+		"tencentcloudenterprise_cam_policy_by_name",
+		"tencentcloudenterprise_cam_user_policy_attachment",
+		"tencentcloudenterprise_cam_group",
+		"tencentcloudenterprise_cam_group_membership",
+		"tencentcloudenterprise_cam_group_policy_attachment",
+		"tencentcloudenterprise_cam_role",
+		"tencentcloudenterprise_cam_role_by_name",
+		"tencentcloudenterprise_cam_role_policy_attachment",
+		"tencentcloudenterprise_cam_role_policy_attachment_by_name",
+	} {
+		res, ok := p.ResourcesMap[name]
+		if !ok {
+			t.Fatalf("resource %s is not registered", name)
+		}
+		if res.Schema["name"] == nil && res.Schema["policy_id"] == nil && res.Schema["role_name"] == nil && res.Schema["group_id"] == nil && res.Schema["role_id"] == nil && res.Schema["user_id"] == nil {
+			t.Fatalf("resource %s has no identity attribute", name)
+		}
+	}
+	for _, name := range []string{
+		"tencentcloudenterprise_cam_policies",
+		"tencentcloudenterprise_cam_user_policy_attachments",
+		"tencentcloudenterprise_cam_list_attached_user_policy",
+		"tencentcloudenterprise_cam_list_entities_for_policy",
+		"tencentcloudenterprise_cam_groups",
+		"tencentcloudenterprise_cam_group_memberships",
+		"tencentcloudenterprise_cam_group_policy_attachments",
+		"tencentcloudenterprise_cam_roles",
+		"tencentcloudenterprise_cam_role_detail",
+		"tencentcloudenterprise_cam_role_policy_attachments",
+	} {
+		if _, ok := p.DataSourcesMap[name]; !ok {
+			t.Fatalf("expected data source %s to be registered", name)
+		}
+	}
+}
+
+func TestCAMListUsersForGroupAcceptsNumericFlags(t *testing.T) {
+	raw := []byte(`{"Response":{"TotalNum":1,"UserInfo":[{"Name":"tfcamu","EmailFlag":0,"PhoneFlag":0,"IsReceiverOwner":0,"SystemType":0,"Uid":3861,"Uin":10001}]}}`)
+	parsed := &listUsersForGroupCompatResponse{}
+	if err := json.Unmarshal(raw, parsed); err != nil {
+		t.Fatalf("numeric group member flags should decode: %v", err)
+	}
+	if parsed.Response == nil || len(parsed.Response.UserInfo) != 1 || parsed.Response.UserInfo[0].Name == nil || *parsed.Response.UserInfo[0].Name != "tfcamu" {
+		t.Fatalf("unexpected members: %+v", parsed.Response)
+	}
+}
+
+func TestCAMPolicyCreateSendsDocumentAndCreateMode(t *testing.T) {
+	conn := testClient()
+	var called bool
+	conn.UseCamClient().WithHttpTransport(testTransport(func(r *http.Request) (*http.Response, error) {
+		if requestAction(r) != "CreatePolicy" {
+			return nil, fmt.Errorf("unexpected action %s", requestAction(r))
+		}
+		called = true
+		var payload struct {
+			PolicyName     string
+			PolicyDocument string
+			CreateMode     uint64
+			Description    string
+		}
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			return nil, err
+		}
+		if payload.PolicyName != "tf-policy" || payload.CreateMode != 3 || payload.Description != "desc" || !strings.Contains(payload.PolicyDocument, "name/cvm:DescribeInstances") {
+			t.Errorf("unexpected CreatePolicy payload: %+v", payload)
+		}
+		return testResponse(`{"Response":{"Error":{"Code":"InvalidParameter","Message":"policy sentinel"}}}`), nil
+	}))
+	res := resourceTencentCloudCamPolicy()
+	data := schema.TestResourceDataRaw(t, res.Schema, map[string]interface{}{
+		"name":        "tf-policy",
+		"description": "desc",
+		"document":    `{"version":"2.0","statement":[{"effect":"allow","action":["name/cvm:DescribeInstances"],"resource":["*"]}]}`,
+	})
+	err := res.Create(data, &TencentCloudClient{apiV3Conn: conn})
+	if !called || err == nil || !strings.Contains(err.Error(), "policy sentinel") {
+		t.Fatalf("expected intercepted CreatePolicy, got %v", err)
+	}
+}
+
+func TestCAMUserPolicyAttachmentAdaptsStringFields(t *testing.T) {
+	conn := testClient()
+	conn.UseCamClient().WithHttpTransport(testTransport(func(r *http.Request) (*http.Response, error) {
+		switch requestAction(r) {
+		case "ListSubAccounts":
+			return testResponse(`{"Response":{"UserInfo":[{"Name":"tf-user","Uid":17,"Uin":10001}],"TotalNum":1}}`), nil
+		case "ListAttachedUserAllPolicies":
+			return testResponse(`{"Response":{"PolicyList":[{"PolicyId":42,"PolicyName":"demo","AddTime":"2020-01-01 00:00:00","CreateMode":2,"StrategyType":1,"Groups":[{"GroupId":7,"GroupName":"ops"}]}],"TotalNum":1}}`), nil
+		default:
+			return nil, fmt.Errorf("unexpected action %s", requestAction(r))
+		}
+	}))
+	service := CamService{client: conn}
+	policies, err := service.DescribeUserPolicyAttachmentsByFilter(context.Background(), map[string]interface{}{
+		"user_id":     "tf-user",
+		"policy_id":   uint64(42),
+		"create_mode": 2,
+	})
+	if err != nil || len(policies) != 1 || policies[0].PolicyId == nil || *policies[0].PolicyId != 42 || policies[0].CreateMode == nil || *policies[0].CreateMode != 2 || policies[0].PolicyName == nil || *policies[0].PolicyName != "demo" {
+		t.Fatalf("string policy fields were not adapted, err=%v policies=%v", err, policies)
+	}
+
+	ds := dataSourceTencentCloudCamListAttachedUserPolicy()
+	data := schema.TestResourceDataRaw(t, ds.Schema, map[string]interface{}{
+		"target_uin":  10001,
+		"attach_type": 1,
+	})
+	if err := ds.Read(data, &TencentCloudClient{apiV3Conn: conn}); err != nil {
+		t.Fatalf("list attached user policy read failed: %v", err)
+	}
+	list := data.Get("policy_list").([]interface{})
+	if len(list) != 1 {
+		t.Fatalf("expected one attached policy, got %#v", list)
+	}
+	item := list[0].(map[string]interface{})
+	if item["policy_id"] != "42" || item["create_mode"] != "2" || item["strategy_type"] != "1" || item["policy_name"] != "demo" {
+		t.Fatalf("unexpected attached policy item %#v", item)
+	}
+	groups := item["groups"].([]interface{})
+	group := groups[0].(map[string]interface{})
+	if len(groups) != 1 || group["group_id"] != 7 || group["group_name"] != "ops" {
+		t.Fatalf("unexpected attached policy groups %#v", item["groups"])
+	}
+}
+
+func TestFlexUint64AcceptsStringAndNumber(t *testing.T) {
+	var numeric, textual flexUint64
+	if err := json.Unmarshal([]byte("42"), &numeric); err != nil || uint64(numeric) != 42 {
+		t.Fatalf("number decode failed: %v %d", err, numeric)
+	}
+	if err := json.Unmarshal([]byte(`"7"`), &textual); err != nil || uint64(textual) != 7 {
+		t.Fatalf("string decode failed: %v %d", err, textual)
+	}
+}
+
