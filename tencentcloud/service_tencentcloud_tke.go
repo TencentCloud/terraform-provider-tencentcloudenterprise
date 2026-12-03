@@ -6,18 +6,18 @@ import (
 	"log"
 	"strings"
 
+	tat "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tat/v20201028"
 	sdkErrors "terraform-provider-tencentcloudenterprise/sdk/common/errors"
 	cwp "terraform-provider-tencentcloudenterprise/sdk/cwp/v20180228"
-	tat "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tat/v20201028"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common"
 	tke "terraform-provider-tencentcloudenterprise/sdk/tke/v20180525"
 	"terraform-provider-tencentcloudenterprise/tencentcloud/connectivity"
 	"terraform-provider-tencentcloudenterprise/tencentcloud/internal/helper"
 	"terraform-provider-tencentcloudenterprise/tencentcloud/ratelimit"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common"
 )
 
 type ClusterBasicSetting struct {
@@ -1555,6 +1555,24 @@ func (me *TkeService) ModifyClusterNodePool(ctx context.Context, clusterId, node
 	if err != nil {
 		errRet = err
 		return
+	}
+	return
+}
+
+func (me *TkeService) ModifyClusterNodePoolDataDisks(ctx context.Context, clusterId, nodePoolId, name, launchConfigurePara string) (errRet error) {
+	logId := getLogId(ctx)
+	request := tke.NewModifyClusterNodePoolRequest()
+	request.ClusterId = &clusterId
+	request.NodePoolId = &nodePoolId
+	if name != "" {
+		request.Name = &name
+	}
+	request.LaunchConfigurePara = &launchConfigurePara
+
+	ratelimit.Check(request.GetAction())
+	_, errRet = me.client.UseTkeClient().ModifyClusterNodePool(request)
+	if errRet != nil {
+		log.Printf("[CRITAL]%s api[%s] fail, reason[%s]\n", logId, request.GetAction(), errRet.Error())
 	}
 	return
 }
