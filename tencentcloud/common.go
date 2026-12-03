@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/pkg/errors"
+	publicSdkErrors "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common/errors"
 	"io/ioutil"
 	"log"
 	"os"
@@ -17,7 +18,6 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
-	publicSdkErrors "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common/errors"
 	sdkErrors "terraform-provider-tencentcloudenterprise/sdk/common/errors"
 	"time"
 )
@@ -134,6 +134,7 @@ func inconsistentCheck(d *schema.ResourceData, meta interface{}) func() {
 
 // retryError returns retry error
 func retryError(err error, additionRetryableError ...string) *resource.RetryError {
+	err = unwrapParseJsonBusinessError(err)
 	switch realErr := errors.Cause(err).(type) {
 	case *sdkErrors.CloudSDKError:
 		if isExpectError(realErr, retryableErrorCode) {

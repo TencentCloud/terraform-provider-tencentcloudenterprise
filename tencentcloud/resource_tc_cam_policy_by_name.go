@@ -147,6 +147,8 @@ func resourceTencentCloudCamPolicyByNameCreate(d *schema.ResourceData, meta inte
 	request := cam.NewCreatePolicyRequest()
 	request.PolicyName = &name
 	request.PolicyDocument = &document
+	// TCE 3.10.0 only lists and stores the description for custom policies created with CreateMode=3.
+	request.CreateMode = helper.Uint64(3)
 	if v, ok := d.GetOk("description"); ok {
 		request.Description = helper.String(v.(string))
 	}
@@ -155,6 +157,7 @@ func resourceTencentCloudCamPolicyByNameCreate(d *schema.ResourceData, meta inte
 	err := resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		result, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().CreatePolicy(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			if ee, ok := e.(*sdkErrors.CloudSDKError); ok {
 				errCode := ee.GetCode()
 				//check if read empty
@@ -327,6 +330,7 @@ func resourceTencentCloudCamPolicyByNameUpdate(d *schema.ResourceData, meta inte
 			response, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().UpdatePolicy(request)
 
 			if e != nil {
+				e = unwrapParseJsonBusinessError(e)
 				log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 					logId, request.GetAction(), request.ToJsonString(), e.Error())
 				return retryError(e)
@@ -379,6 +383,7 @@ func resourceTencentCloudCamPolicyByNameDelete(d *schema.ResourceData, meta inte
 	err = resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		_, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().DeletePolicy(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			log.Printf("[CRITAL]%s reason[%s]\n", logId, e.Error())
 			return retryError(e)
 		}

@@ -50,6 +50,7 @@ func (me *CamService) DescribeRoleById(ctx context.Context, roleId string) (camI
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().DescribeRoleList(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			errRet = err
@@ -92,6 +93,7 @@ func (me *CamService) DescribeRolesByFilter(ctx context.Context, params map[stri
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().DescribeRoleList(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			errRet = err
@@ -138,6 +140,7 @@ func (me *CamService) DeleteRoleById(ctx context.Context, roleId string) error {
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().DeleteRole(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -156,6 +159,7 @@ func (me *CamService) DeleteRoleByName(ctx context.Context, roleName string) err
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().DeleteRole(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -194,6 +198,7 @@ func (me *CamService) DescribeRolePolicyAttachmentByName(ctx context.Context, ro
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListAttachedRolePolicies(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
@@ -308,6 +313,7 @@ func (me *CamService) DescribeRolePolicyAttachmentsByFilter(ctx context.Context,
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListAttachedRolePolicies(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
@@ -371,6 +377,7 @@ func (me *CamService) DeleteRolePolicyAttachmentById(ctx context.Context, rolePo
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().DetachRolePolicies(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -445,6 +452,7 @@ func (me *CamService) DescribeGroupPolicyAttachmentsByFilter(ctx context.Context
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListAttachedGroupPolicies(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
@@ -498,6 +506,7 @@ func (me *CamService) DescribePolicyById(ctx context.Context, policyId string) (
 	result, err := me.client.UseCamClient().GetPolicy(request)
 
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s read CAM policy failed, reason:%s\n", logId, err.Error())
 		if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
 			errCode := ee.GetCode()
@@ -553,6 +562,7 @@ func (me *CamService) DescribePoliciesByFilter(ctx context.Context, params map[s
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListPolicies(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s read CAM policy failed, reason:%s\n", logId, err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
 				errCode := ee.GetCode()
@@ -612,6 +622,7 @@ func (me *CamService) DescribeGroupsByFilter(ctx context.Context, params map[str
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListGroups(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
@@ -679,6 +690,7 @@ func (me *CamService) DescribeGroupMembershipById(ctx context.Context, groupId s
 		response := &listUsersForGroupCompatResponse{BaseResponse: &tchttp.BaseResponse{}}
 		err := me.client.UseCamClient().Send(request, response)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s read CAM group membership failed, reason:%s\n", logId, err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
 				errCode := ee.GetCode()
@@ -757,6 +769,7 @@ func (me *CamService) DescribeCamServiceLinkedRole(ctx context.Context, roleId s
 
 	response, err := me.client.UseCamClient().GetRole(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -789,6 +802,7 @@ func (me *CamService) DescribePasswordRules(ctx context.Context) (rules *cam.Pas
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().GetPasswordRules(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -813,6 +827,7 @@ func (me *CamService) UpdatePasswordRules(ctx context.Context, rules *cam.Passwo
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().UpdatePasswordRules(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -830,6 +845,7 @@ func (me *CamService) DescribeLoginRules(ctx context.Context) (sessionDuration *
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().GetLoginRules(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -852,6 +868,7 @@ func (me *CamService) SetLoginRules(ctx context.Context, sessionDuration *int64)
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().SetLoginRules(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -876,6 +893,7 @@ func (me *CamService) CreateApiKey(ctx context.Context, apiUin uint64, customSec
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().CreateApiKey(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -898,6 +916,7 @@ func (me *CamService) QueryApiKey(ctx context.Context, targetUin uint64) (keys [
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().QueryApiKey(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[ERROR]%s api[%s] failed: %s", logId, request.GetAction(), err.Error())
 		errRet = err
 		return
@@ -919,6 +938,7 @@ func (me *CamService) EnableApiKey(ctx context.Context, apiUin uint64, secretId 
 	ratelimit.Check(request.GetAction())
 	_, err := me.client.UseCamClient().EnableApiKey(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		errRet = err
@@ -936,6 +956,7 @@ func (me *CamService) DisableApiKey(ctx context.Context, apiUin uint64, secretId
 	ratelimit.Check(request.GetAction())
 	_, err := me.client.UseCamClient().DisableApiKey(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[ERROR]%s api[%s] failed: %s", logId, request.GetAction(), err.Error())
 		errRet = err
 		return
@@ -952,6 +973,7 @@ func (me *CamService) DeleteApiKey(ctx context.Context, apiUin uint64, secretId 
 	ratelimit.Check(request.GetAction())
 	_, err := me.client.UseCamClient().DeleteApiKey(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[ERROR]%s api[%s] failed: %s", logId, request.GetAction(), err.Error())
 		errRet = err
 		return
@@ -975,6 +997,7 @@ func (me *CamService) DescribeUsersByFilter(ctx context.Context, params map[stri
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListSubAccounts(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			return nil, err
 		}
 		if response == nil || response.Response == nil {
@@ -1069,6 +1092,7 @@ func (me *CamService) DescribeGroupById(ctx context.Context, groupId string) (gr
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListGroups(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
@@ -1111,6 +1135,7 @@ func (me *CamService) DeleteRolePolicyAttachmentByName(ctx context.Context, role
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().DetachRolePolicies(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -1134,6 +1159,7 @@ func (me *CamService) listEntitiesForPolicy(ctx context.Context, policyId uint64
 		ratelimit.Check(req.GetAction())
 		resp, err := me.client.UseCamClient().ListEntitiesForPolicy(req)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n", logId, req.GetAction(), req.ToJsonString(), err.Error())
 			if ee, ok := err.(*sdkErrors.CloudSDKError); ok {
 				errCode := ee.GetCode()
@@ -1324,6 +1350,7 @@ func (me *CamService) AddUserPolicyAttachment(ctx context.Context, userId string
 	ratelimit.Check(req.GetAction())
 	resp, err := me.client.UseCamClient().AttachUsersPolicy(req)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n", logId, req.GetAction(), req.ToJsonString(), err.Error())
 		return err
 	}
@@ -1352,6 +1379,7 @@ func (me *CamService) DeleteUserPolicyAttachmentById(ctx context.Context, userPo
 	ratelimit.Check(req.GetAction())
 	resp, err := me.client.UseCamClient().DetachUsersPolicy(req)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n", logId, req.GetAction(), req.ToJsonString(), err.Error())
 		return err
 	}
@@ -1379,6 +1407,7 @@ func (me *CamService) AddGroupPolicyAttachment(ctx context.Context, groupId stri
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().AttachGroupPolicies(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -1406,6 +1435,7 @@ func (me *CamService) DeleteGroupPolicyAttachmentById(ctx context.Context, group
 	ratelimit.Check(request.GetAction())
 	response, err := me.client.UseCamClient().DetachGroupPolicies(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 			logId, request.GetAction(), request.ToJsonString(), err.Error())
 		return err
@@ -1484,6 +1514,7 @@ func (me *CamService) DescribeCamListEntitiesForPolicyByFilter(ctx context.Conte
 		ratelimit.Check(request.GetAction())
 		response, err := me.client.UseCamClient().ListEntitiesForPolicy(request)
 		if err != nil {
+			err = unwrapParseJsonBusinessError(err)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), err.Error())
 			errRet = err
@@ -1532,6 +1563,7 @@ func (me *CamService) DescribeCamRoleDetailByFilter(ctx context.Context, param m
 
 	response, err := me.client.UseCamClient().GetRole(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		errRet = err
 		return
 	}
@@ -1561,6 +1593,7 @@ func (me *CamService) DescribeCamSubAccountsByFilter(ctx context.Context, param 
 
 	response, err := me.client.UseCamClient().ListSubAccounts(request)
 	if err != nil {
+		err = unwrapParseJsonBusinessError(err)
 		errRet = err
 		return
 	}
@@ -1742,7 +1775,7 @@ func (r *listAttachedUserAllPoliciesCompatResponse) jsonString() string {
 func (me *CamService) listAttachedUserAllPolicies(request *cam.ListAttachedUserAllPoliciesRequest) (*listAttachedUserAllPoliciesCompatResponse, error) {
 	response := &listAttachedUserAllPoliciesCompatResponse{BaseResponse: &tchttp.BaseResponse{}}
 	err := me.client.UseCamClient().Send(request, response)
-	return response, err
+	return response, unwrapParseJsonBusinessError(err)
 }
 
 // listUsersForGroupCompatResponse decodes ListUsersForGroup without the generated

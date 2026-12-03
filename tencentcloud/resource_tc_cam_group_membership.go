@@ -257,6 +257,7 @@ func addUsersToGroup(members []interface{}, groupId string, meta interface{}) er
 	err := resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		result, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().AddUserToGroup(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), e.Error())
 			return retryError(e)
@@ -310,6 +311,7 @@ func removeUsersFromGroup(members []interface{}, groupId string, meta interface{
 	err := resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		result, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().RemoveUserFromGroup(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 				logId, request.GetAction(), request.ToJsonString(), e.Error())
 			return retryError(e)
