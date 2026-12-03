@@ -106,6 +106,7 @@ func resourceTencentCloudCamGroupCreate(d *schema.ResourceData, meta interface{}
 	err := resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		result, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().CreateGroup(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			if ee, ok := e.(*sdkErrors.CloudSDKError); ok {
 				errCode := ee.GetCode()
 				//check if read empty
@@ -232,6 +233,7 @@ func resourceTencentCloudCamGroupUpdate(d *schema.ResourceData, meta interface{}
 			response, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().UpdateGroup(request)
 
 			if e != nil {
+				e = unwrapParseJsonBusinessError(e)
 				log.Printf("[CRITAL]%s api[%s] fail, request body [%s], reason[%s]\n",
 					logId, request.GetAction(), request.ToJsonString(), e.Error())
 				return retryError(e)
@@ -265,6 +267,7 @@ func resourceTencentCloudCamGroupDelete(d *schema.ResourceData, meta interface{}
 	err := resource.Retry(writeRetryTimeout, func() *resource.RetryError {
 		_, e := meta.(*TencentCloudClient).apiV3Conn.UseCamClient().DeleteGroup(request)
 		if e != nil {
+			e = unwrapParseJsonBusinessError(e)
 			log.Printf("[CRITAL]%s reason[%s]\n", logId, e.Error())
 			return retryError(e)
 		}
