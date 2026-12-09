@@ -5,6 +5,8 @@ Provides a resource to create a instance and set its attributes.
 
 ~> **NOTE:** Both adding and removing replications in one change is supported but not recommend.
 
+~> **NOTE:** To select a resource pool by name and architecture, configure both `resource_name` and `resource_arch` (mutually exclusive with `resource_pool_id`). Changing either value replaces the Redis instance. These fields are creation inputs and are not refreshed from the instance query response.
+
 # Example Usage
 
 ```hcl
@@ -313,8 +315,7 @@ func resourceTencentCloudRedisInstance() *schema.Resource {
 				Type:          schema.TypeString,
 				Optional:      true,
 				ForceNew:      true,
-				Description:   "The ID of the resource pool to which the instance belongs.",
-				Deprecated:    "ResourcePoolId is not supported for resource pool selection in the target environment. Use resource_name and resource_arch instead.",
+				Description:   "The ID of the resource pool to which the instance belongs. Cannot be combined with resource_name or resource_arch.",
 				ConflictsWith: []string{"resource_name", "resource_arch"},
 			},
 			"resource_name": {
