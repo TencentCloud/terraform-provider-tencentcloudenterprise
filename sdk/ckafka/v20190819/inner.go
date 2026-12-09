@@ -32,7 +32,7 @@ type (
 		IPType        int      `json:"ipType"`
 		InstanceType  string   `json:"instanceType"`
 		MultiZoneFlag bool     `json:"multiZoneFlag"`
-		ZoneIdList    []int    `json:"zoneIdList"`
+		ZoneIdList    []int    `json:"zoneIdList,omitempty"`
 	}
 )
 
