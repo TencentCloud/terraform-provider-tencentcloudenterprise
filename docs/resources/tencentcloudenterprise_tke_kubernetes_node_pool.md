@@ -17,6 +17,8 @@ Provide a resource to create an auto scaling group for kubernetes cluster.
 
 ~> **NOTE:**  In order to ensure the integrity of customer data, if the cvm instance was destroyed due to shrinking, it will keep the cbs associate with cvm by default. If you want to destroy together, please set `delete_with_instance` to `true`.
 
+~> **NOTE:** To wait for TKE-reported AS-added node counts to converge after creation or update, set `enable_auto_scale = false` and `wait_node_ready = true`. Use `scale_tolerance` (0-100, effective default 100) to specify the minimum percentage of desired nodes that must be normal; excess total nodes still block completion, and retained or uncleaned nodes still counted in TKE's `NodeCountSummary.AutoscalingAdded` can delay scale-in convergence. Create and update timeouts default to 30 minutes and can be customized with `timeouts`.
+
 ## Example Usage
 
 ```hcl
@@ -179,6 +181,7 @@ The following arguments are supported:
 * `node_os` - (Optional, String) Operating system of the cluster. Please refer to [TencentCloud Documentation](https://www.tencentcloud.com/document/product/457/46750?lang=en&pg=#list-of-public-images-supported-by-tke) for available values. Default is 'tlinux2.4x86_64'. This parameter will only affect new nodes, not including the existing nodes.
 * `retry_policy` - (Optional, String, ForceNew) Available values for retry policies include `IMMEDIATE_RETRY` and `INCREMENTAL_INTERVALS`.
 * `runtime_version` - (Optional, String, ForceNew) Runtime version of the node pool. If not specified, the default value will be used.
+* `scale_tolerance` - (Optional, Int) Minimum percentage of desired AS-added nodes that must be normal. Effective default is 100. Requires wait_node_ready=true. A value of 0 permits zero normal nodes. Excess nodes must still disappear before success.
 * `scaling_group_name` - (Optional, String) Name of relative scaling group.
 * `scaling_group_project_id` - (Optional, Int) Project ID the scaling group belongs to.
 * `scaling_mode` - (Optional, String, ForceNew) Auto scaling mode. Valid values are `CLASSIC_SCALING`(scaling by create/destroy instances), `WAKE_UP_STOPPED_SCALING`(Boot priority for expansion. When expanding the capacity, the shutdown operation is given priority to the shutdown of the instance. If the number of instances is still lower than the expected number of instances after the startup, the instance will be created, and the method of destroying the instance will still be used for shrinking).
@@ -187,6 +190,7 @@ The following arguments are supported:
 * `taints` - (Optional, List) Taints of kubernetes node pool created nodes.
 * `termination_policies` - (Optional, List: [`String`]) Policy of scaling group termination. Available values: `["OLDEST_INSTANCE"]`, `["NEWEST_INSTANCE"]`.
 * `unschedulable` - (Optional, Int, ForceNew) Sets whether the joining node participates in the schedule. Default is '0'. Participate in scheduling.
+* `wait_node_ready` - (Optional, Bool) Wait for TKE-reported AS-added node counts to converge after create/update. Requires enable_auto_scale=false. This does not directly check Kubernetes Ready conditions.
 * `zones` - (Optional, List: [`String`]) List of auto scaling group available zones, for Basic network it is required.
 
 The `annotations` object supports the following:
