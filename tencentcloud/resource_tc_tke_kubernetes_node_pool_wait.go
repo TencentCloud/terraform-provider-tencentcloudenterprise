@@ -98,6 +98,18 @@ func nodePoolCapacityConverged(target, total, normal int64, tolerance int) bool 
 	return normal >= required
 }
 
+func nodePoolCapacityTerminalLifeState(lifeState *string) (string, bool) {
+	if lifeState == nil {
+		return "", false
+	}
+	switch *lifeState {
+	case "abnormal", "deleting", "deleted":
+		return *lifeState, true
+	default:
+		return "", false
+	}
+}
+
 func waitNodePoolCapacity(ctx context.Context, service TkeService, clusterId, nodePoolId string, options nodePoolCapacityWaitOptions) error {
 	var observationMu sync.Mutex
 	targetText, desiredText, totalText, normalText := "unknown", "unknown", "unknown", "unknown"
@@ -128,6 +140,9 @@ func waitNodePoolCapacity(ctx context.Context, service TkeService, clusterId, no
 		defer observationMu.Unlock()
 		desiredText, totalText, normalText = "unknown", "unknown", "unknown"
 		if !has || pool == nil {
+			if targetObserved {
+				return resource.NonRetryableError(fmt.Errorf("node pool disappeared during capacity verification"))
+			}
 			return resource.RetryableError(fmt.Errorf("node pool details are not yet visible"))
 		}
 		if pool.DesiredNodesNum != nil {
@@ -142,8 +157,8 @@ func waitNodePoolCapacity(ctx context.Context, service TkeService, clusterId, no
 				normalText = fmt.Sprintf("%d", *counts.Normal)
 			}
 		}
-		if pool.LifeState != nil && *pool.LifeState == "abnormal" {
-			return resource.NonRetryableError(fmt.Errorf("node pool is abnormal"))
+		if terminalState, terminal := nodePoolCapacityTerminalLifeState(pool.LifeState); terminal {
+			return resource.NonRetryableError(fmt.Errorf("node pool is %s", terminalState))
 		}
 		if pool.DesiredNodesNum == nil {
 			return resource.RetryableError(fmt.Errorf("desired node count is not yet available"))

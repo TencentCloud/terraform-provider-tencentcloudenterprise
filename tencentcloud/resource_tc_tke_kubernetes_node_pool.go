@@ -7,6 +7,8 @@ Provide a resource to create an auto scaling group for kubernetes cluster.
 
 ~> **NOTE:**  In order to ensure the integrity of customer data, if the cvm instance was destroyed due to shrinking, it will keep the cbs associate with cvm by default. If you want to destroy together, please set `delete_with_instance` to `true`.
 
+~> **NOTE:** To wait for TKE-reported AS-added node counts to converge after creation or update, set `enable_auto_scale = false` and `wait_node_ready = true`. Use `scale_tolerance` (0-100, effective default 100) to specify the minimum percentage of desired nodes that must be normal; excess total nodes still block completion, and retained or uncleaned nodes still counted in TKE's `NodeCountSummary.AutoscalingAdded` can delay scale-in convergence. Create and update timeouts default to 30 minutes and can be customized with `timeouts`.
+
 # Example Usage
 
 ```hcl
