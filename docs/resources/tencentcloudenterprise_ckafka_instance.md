@@ -13,11 +13,9 @@ Use this resource to create ckafka instance.
 
 ~> **NOTE:** Instance creation uses `HourCreate` with postpaid billing (`PayMode=0`).
 
-Professional postpaid instances (`pid = 1004667`) support in-place increases to `band_width` and `disk_size` using `HourModify`. Standard instances retain replacement behavior for these fields. In-place decreases are rejected. A professional upgrade queries the current instance and the old and target `DescribeOrderConfig` configurations; both billing configurations are augmented with the target resource specifications, matching the console request format. `GoodsCategoryId` is omitted because its requiredness and source have not been established for this deployment.
+~> **NOTE:** Professional postpaid instances (`pid = 1004667`) support in-place increases to `band_width` and `disk_size` via `HourModify` (decreases are rejected; standard instances are replaced on change). Existing topic and partition quotas are preserved unless higher values are configured; `timeouts.update` defaults to 30 minutes.
 
-The instance must be running, and `disk_type` and current topic/partition quotas must be available. When changing capacity, existing quotas are preserved unless a positive `topic` or `partition` value is configured; quota decreases are rejected. Topic/partition-only updates are not added by this change. Upgrade completion requires the instance to be running with the requested bandwidth, disk size and quotas; `timeouts.update` defaults to 30 minutes. An accepted `HourModify` response may contain `Result: {}`. Failed or ambiguous trade requests are not automatically resubmitted.
-
-To select a Kubernetes hosting cluster for a professional instance, set `k8s_cluster_id = "tcs-cluster"`. The value is sent as `GoodsDetail.k8sClusterId`. It is distinct from the integer `cluster_id`; changing it replaces the instance. The name and architecture of the hosting cluster are not added as configurable parameters.
+~> **NOTE:** To select a Kubernetes hosting cluster for a professional instance, set `k8s_cluster_id` (sent as `GoodsDetail.k8sClusterId`; changing it replaces the instance).
 
 ## Example Usage
 
@@ -221,8 +219,8 @@ resource "tencentcloudenterprise_ckafka_instance" "kafka_instance" {
 
 The following arguments are supported:
 
-* `band_width` - (Required, Int) Instance bandwidth in MB/s. Professional postpaid instances support in-place increases. Changes replace standard instances.
-* `disk_size` - (Required, Int) Disk capacity in GB. Professional postpaid instances support in-place increases. Changes replace standard instances. The target must conform to the platform's bandwidth and storage specification rules.
+* `band_width` - (Required, Int) Instance bandwidth in MB/s. Professional postpaid instances support in-place increases; standard instances are replaced when changed.
+* `disk_size` - (Required, Int) Disk capacity in GB. Professional postpaid instances support in-place increases; standard instances are replaced when changed. The target must conform to the platform bandwidth and storage specification rules.
 * `goods_num` - (Required, Int) Quantity.
 * `instance_name` - (Required, String) Instance name.
 * `pid` - (Required, Int, ForceNew) Pricing formula ID. 1-9.
@@ -244,10 +242,10 @@ The following arguments are supported:
 * `vpc_id` - (Required, String) Vpc id.
 * `zone_id` - (Required, Int) Available zone id.
 * `cluster_id` - (Optional, Int, ForceNew) Cluster-ID represents  the cluster to which Ckafa belongs, associated with cluster_name only needs to select one of them.
-* `k8s_cluster_id` - (Optional, String, ForceNew) Kubernetes hosting cluster ID for a professional instance. Nonempty, non-whitespace string. Sent as `GoodsDetail.k8sClusterId` on creation.
 * `disk_type` - (Optional, String) Type of disk. [SSD].
 * `instance_id` - (Optional, String) Ckafka instance ID.
 * `instance_type` - (Optional, String) Description of instance type. [Basic, High Performance].
+* `k8s_cluster_id` - (Optional, String, ForceNew) Kubernetes cluster ID used to host a professional Kafka instance. Changes replace the instance.
 * `kafka_version` - (Optional, String) Kafka version (2.4.1/2.8.1).
 * `msg_retention_time` - (Optional, Int) The maximum retention time of instance logs, in minutes. the default is 10080 (7 days), the maximum is 30 days, and the default 0 is not filled, which means that the log retention time recovery policy is not enabled.
 * `multi_zone_flag` - (Optional, Bool) Indicates whether the instance is multi zones. NOTE: if set to `true`, `zone_ids` must set together.

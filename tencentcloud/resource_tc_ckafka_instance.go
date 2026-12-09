@@ -1,7 +1,11 @@
 /*
 Use this resource to create ckafka instance.
 
-~> **NOTE:** Instance creation uses HourCreate with postpaid billing (PayMode=0).
+~> **NOTE:** Instance creation uses `HourCreate` with postpaid billing (`PayMode=0`).
+
+~> **NOTE:** Professional postpaid instances (`pid = 1004667`) support in-place increases to `band_width` and `disk_size` via `HourModify` (decreases are rejected; standard instances are replaced on change). Existing topic and partition quotas are preserved unless higher values are configured; `timeouts.update` defaults to 30 minutes.
+
+~> **NOTE:** To select a Kubernetes hosting cluster for a professional instance, set `k8s_cluster_id` (sent as `GoodsDetail.k8sClusterId`; changing it replaces the instance).
 
 Example Usage
 Basic Instance
@@ -214,6 +218,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
@@ -723,7 +728,7 @@ func buildGoodsDetail(d *schema.ResourceData) *ckafka.GoodsDetail {
 		}
 		goodsDetail.SubProductCode = CkafkaSubCode_Profession
 		goodsDetail.ExData["sv_ckafka_profession_partition_package_s1"] = 0
-		goodsDetail.ExData["sv_ckafka_profession_tencentcloudenterprise_disk_disk_ssd"] = d.Get("disk_size").(int)
+		goodsDetail.ExData["sv_ckafka_profession_cloud_disk_disk_ssd"] = d.Get("disk_size").(int)
 		if v, ok := d.GetOk("disk_type"); ok {
 			goodsDetail.ExData["diskType"] = v.(string)
 		}
@@ -738,7 +743,7 @@ func buildGoodsDetail(d *schema.ResourceData) *ckafka.GoodsDetail {
 				goodsDetail.ExData["sv_ckafka_profession_instance_extrapackage_200s1"] = 0
 			}
 		}
-		goodsDetail.ExData["resourceTags"] = make(map[string]interface{})
+		goodsDetail.ExData["resourceTags"] = []interface{}{}
 		if v, ok := d.GetOk("kafka_version"); ok {
 			goodsDetail.ExData["brokerVersion"] = v.(string)
 		}
@@ -758,7 +763,7 @@ func buildGoodsDetail(d *schema.ResourceData) *ckafka.GoodsDetail {
 			CVM:           1,
 			Tags:          []string{},
 			IPType:        4,
-			MultiZoneFlag: true,
+			MultiZoneFlag: d.Get("multi_zone_flag").(bool),
 		}
 		if v, ok := d.GetOk("zone_ids"); ok {
 			zoneIdsSet := v.(*schema.Set).List()
@@ -767,9 +772,6 @@ func buildGoodsDetail(d *schema.ResourceData) *ckafka.GoodsDetail {
 				zoneIds = append(zoneIds, zoneId.(int))
 			}
 			productDetail.ZoneIdList = zoneIds
-		}
-		if v, ok := d.GetOk("multi_zone_flag"); ok {
-			productDetail.MultiZoneFlag = v.(bool)
 		}
 		if pid == CkafkaProfessionPid {
 			productDetail.InstanceType = "profession"
@@ -1055,6 +1057,12 @@ func resourceTencentCloudCkafkaInstanceUpdate(d *schema.ResourceData, meta inter
 
 	for _, v := range immutableArgs {
 		if d.HasChange(v) {
+			if v == "disk_type" {
+				oldVal, _ := d.GetChange(v)
+				if strings.TrimSpace(oldVal.(string)) == "" {
+					continue
+				}
+			}
 			return fmt.Errorf("argument `%s` cannot be changed", v)
 		}
 	}
@@ -1067,6 +1075,8 @@ func resourceTencentCloudCkafkaInstanceUpdate(d *schema.ResourceData, meta inter
 		if err := updateCkafkaInstanceCapacity(ctx, d, &service); err != nil {
 			return err
 		}
+		_ = d.Set("band_width", d.Get("band_width").(int))
+		_ = d.Set("disk_size", d.Get("disk_size").(int))
 	}
 	//if d.HasChange("instance_name") {
 	//	if v, ok := d.GetOk("instance_name"); ok {

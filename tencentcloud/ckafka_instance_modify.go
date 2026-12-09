@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -244,7 +245,7 @@ func updateCkafkaInstanceCapacity(ctx context.Context, d *schema.ResourceData, s
 	}
 	diskType := d.Get("disk_type").(string)
 	if strings.TrimSpace(diskType) == "" {
-		return fmt.Errorf("disk_type must be known to obtain the current and target Kafka billing configurations")
+		return fmt.Errorf("disk_type must be set in configuration to obtain the current and target Kafka billing configurations")
 	}
 	oldConfig, err := service.describeCkafkaOrderConfig(ctx, current, diskType)
 	if err != nil {
@@ -272,10 +273,38 @@ func updateCkafkaInstanceCapacity(ctx context.Context, d *schema.ResourceData, s
 		return fmt.Errorf("HourModify for %s returned an empty response; verify the instance before retrying", d.Id())
 	}
 	// Result={} is a valid accepted response. Completion is verified below.
-	return service.waitCkafkaCapacity(ctx, d.Id(), target)
+	return service.waitCkafkaCapacity(ctx, d.Id(), target, extractCkafkaModifyFlowId(resp))
 }
 
-func (me *CkafkaService) waitCkafkaCapacity(ctx context.Context, id string, target ckafkaCapacity) error {
+func extractCkafkaModifyFlowId(resp *ckafka.HourModifyResponse) int64 {
+	if resp == nil || resp.Response == nil || resp.Response.Result == nil {
+		return 0
+	}
+	res := resp.Response.Result
+	if res.FlowId != nil {
+		if id, err := strconv.ParseInt(strings.TrimSpace(*res.FlowId), 10, 64); err == nil && id > 0 {
+			return id
+		}
+	}
+	for _, raw := range res.FlowIds {
+		if raw == nil {
+			continue
+		}
+		if id, err := strconv.ParseInt(strings.TrimSpace(*raw), 10, 64); err == nil && id > 0 {
+			return id
+		}
+	}
+	return 0
+}
+
+func ckafkaCapacityConverged(observed, target ckafkaCapacity) bool {
+	return observed.Bandwidth == target.Bandwidth &&
+		observed.DiskSize == target.DiskSize &&
+		observed.Topic >= target.Topic &&
+		observed.Partition >= target.Partition
+}
+
+func (me *CkafkaService) waitCkafkaCapacity(ctx context.Context, id string, target ckafkaCapacity, flowId int64) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
 		return fmt.Errorf("Kafka capacity wait requires a deadline")
@@ -306,8 +335,24 @@ func (me *CkafkaService) waitCkafkaCapacity(ctx context.Context, id string, targ
 		if err != nil {
 			return resource.RetryableError(err)
 		}
-		if info.Status != nil && *info.Status == 1 && capacity == target {
+		if info.Status != nil && *info.Status == 1 && ckafkaCapacityConverged(capacity, target) {
 			return nil
+		}
+		if flowId > 0 {
+			taskReq := ckafka.NewDescribeTaskStatusRequest()
+			taskReq.FlowId = helper.Int64(flowId)
+			ratelimit.Check(taskReq.GetAction())
+			taskResp, taskErr := me.client.UseCkafkaClient().DescribeTaskStatus(taskReq)
+			if taskErr == nil && taskResp != nil && taskResp.Response != nil && taskResp.Response.Result != nil && taskResp.Response.Result.Status != nil && *taskResp.Response.Result.Status == 1 {
+				output := ""
+				if taskResp.Response.Result.Output != nil {
+					output = strings.TrimSpace(*taskResp.Response.Result.Output)
+				}
+				if output == "" {
+					return resource.NonRetryableError(fmt.Errorf("Kafka %s capacity upgrade task %d failed", id, flowId))
+				}
+				return resource.NonRetryableError(fmt.Errorf("Kafka %s capacity upgrade task %d failed (output: %s)", id, flowId, output))
+			}
 		}
 		return resource.RetryableError(fmt.Errorf("Kafka %s has not converged: target bandwidth=%d MB/s disk=%d GB topic=%d partition=%d; observed bandwidth=%d MB/s disk=%d GB topic=%d partition=%d", id, target.Bandwidth, target.DiskSize, target.Topic, target.Partition, capacity.Bandwidth, capacity.DiskSize, capacity.Topic, capacity.Partition))
 	})
