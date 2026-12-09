@@ -200,7 +200,7 @@ The `auto_scaling_config` object supports the following:
 * `backup_instance_types` - (Optional, List) Backup CVM instance types if specified instance type sold out or mismatch.
 * `bandwidth_package_id` - (Optional, String) bandwidth package id. if user is standard user, then the bandwidth_package_id is needed, or default has bandwidth_package_id.
 * `cam_role_name` - (Optional, String, ForceNew) Name of cam role.
-* `data_disk` - (Optional, List) Configurations of data disk.
+* `data_disk` - (Optional, List) Configurations of data disk. Changes update the launch template for newly created nodes and do not resize existing node disks.
 * `enhanced_monitor_service` - (Optional, Bool, ForceNew) To specify whether to enable cloud monitor service. Default is TRUE.
 * `enhanced_security_service` - (Optional, Bool) To specify whether to enable cloud security service. Default is TRUE.
 * `host_name_style` - (Optional, String) The style of the host name of the cloud server, the value range includes ORIGINAL and UNIQUE, and the default is ORIGINAL. For usage, refer to `HostNameSettings` in https://www.tencentcloud.com/document/product/377/31001.
@@ -218,6 +218,7 @@ The `auto_scaling_config` object supports the following:
 * `spot_instance_type` - (Optional, String) Type of spot instance, only support `one-time` now. Note: it only works when instance_charge_type is set to `SPOTPAID`.
 * `spot_max_price` - (Optional, String) Max price of a spot instance, is the format of decimal string, for example "0.50". Note: it only works when instance_charge_type is set to `SPOTPAID`.
 * `system_disk_size` - (Optional, Int) Volume of system disk in GB. Default is `50`.
+* `system_disk_storage_pool_group` - (Optional, String, ForceNew) CBS storage pool group name for the system disk. Omit to use the default CBS storage pool. Changes replace the entire node pool.
 * `system_disk_type` - (Optional, String) Type of a CVM disk. Valid value: `CLOUD_PREMIUM` and `CLOUD_SSD`. Default is `CLOUD_PREMIUM`.
 
 The `data_disk` object supports the following:
@@ -232,6 +233,7 @@ The `data_disk` object supports the following:
 
 * `delete_with_instance` - (Optional, Bool) Indicates whether the disk remove after instance terminated. Default is `false`.
 * `disk_size` - (Optional, Int) Volume of disk in GB. Default is `0`.
+* `disk_storage_pool_group` - (Optional, String, ForceNew) CBS storage pool group name for this data disk. Omit to use the default CBS storage pool. Changes replace the entire node pool.
 * `disk_type` - (Optional, String) Types of disk. Valid value: `CLOUD_PREMIUM` and `CLOUD_SSD`.
 * `encrypt` - (Optional, Bool) Specify whether to encrypt data disk, default: false. NOTE: Make sure the instance type is offering and the cam role `QcloudKMSAccessForCVMRole` was provided.
 * `snapshot_id` - (Optional, String, ForceNew) Data disk snapshot ID.
@@ -244,7 +246,7 @@ The `node_config` object supports the following:
 * `extra_args` - (Optional, List, ForceNew) Custom parameter information related to the node. This is a white-list parameter.
 * `mount_target` - (Optional, String, ForceNew) Mount target. Default is not mounting.
 * `pre_start_user_script` - (Optional, String) Base64-encoded user script, executed before initializing the node, currently only effective for adding existing nodes.
-* `user_data` - (Optional, String, ForceNew) Base64-encoded User Data text, the length limit is 16KB.
+* `user_data` - (Optional, String) Base64-encoded User Data text, the length limit is 16KB. Changes update the node pool script configuration without replacing the node pool.
 
 The `taints` object supports the following:
 
