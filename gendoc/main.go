@@ -13,10 +13,11 @@ import (
 	"strings"
 	"text/template"
 
+	cloud "terraform-provider-tencentcloudenterprise/tencentcloud"
+
 	"github.com/fatih/color"
 	"github.com/hashicorp/hcl/v2/hclwrite"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	cloud "terraform-provider-tencentcloudenterprise/tencentcloud"
 )
 
 const (
@@ -67,6 +68,7 @@ var productNameMap = map[string]string{
 	"kms":          "Key Management Service(KMS)",
 	"ngwaf":        "Web Application Firewall(NGWAF)",
 	"organization": "Tencent Cloud Organization",
+	"postgresql":   "TencentDB for PostgreSQL(PostgreSQL)",
 	"redis":        "TencentDB for Redis(crs)",
 	"ssm":          "Secrets Manager(SSM)",
 	"tag":          "Tag",

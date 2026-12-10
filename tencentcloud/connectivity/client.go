@@ -10,6 +10,7 @@ import (
 
 	common2 "terraform-provider-tencentcloudenterprise/sdk/common"
 	profile2 "terraform-provider-tencentcloudenterprise/sdk/common/profile"
+
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/credentials"
 	"github.com/aws/aws-sdk-go/aws/endpoints"
@@ -22,6 +23,7 @@ import (
 	apm "terraform-provider-tencentcloudenterprise/sdk/apm/v20210622"
 	as "terraform-provider-tencentcloudenterprise/sdk/as/v20180419"
 	bhsaas "terraform-provider-tencentcloudenterprise/sdk/bhsaas/v20191018"
+	bill "terraform-provider-tencentcloudenterprise/sdk/bill/v20181025"
 	bms "terraform-provider-tencentcloudenterprise/sdk/bms/v20180813"
 	brc "terraform-provider-tencentcloudenterprise/sdk/brc/v20220516"
 	cam "terraform-provider-tencentcloudenterprise/sdk/cam/v20190116"
@@ -33,11 +35,10 @@ import (
 	cic "terraform-provider-tencentcloudenterprise/sdk/cic/v20210331"
 	ckafka "terraform-provider-tencentcloudenterprise/sdk/ckafka/v20190819"
 	clb "terraform-provider-tencentcloudenterprise/sdk/clb/v20180317"
+	audit "terraform-provider-tencentcloudenterprise/sdk/cloudaudit/v20190304"
 	cls "terraform-provider-tencentcloudenterprise/sdk/cls/v20201016"
-	csp "terraform-provider-tencentcloudenterprise/sdk/csp/v20200107"
 	cossdk "terraform-provider-tencentcloudenterprise/sdk/cos/v20200107"
-	bill "terraform-provider-tencentcloudenterprise/sdk/bill/v20181025"
-	yjn "terraform-provider-tencentcloudenterprise/sdk/yjn/v20240320"
+	csp "terraform-provider-tencentcloudenterprise/sdk/csp/v20200107"
 	cvm "terraform-provider-tencentcloudenterprise/sdk/cvm/v20170312"
 	cwp "terraform-provider-tencentcloudenterprise/sdk/cwp/v20180228"
 	dc "terraform-provider-tencentcloudenterprise/sdk/dc/v20180410"
@@ -46,8 +47,8 @@ import (
 	location "terraform-provider-tencentcloudenterprise/sdk/location/v20191128"
 	ngwaf "terraform-provider-tencentcloudenterprise/sdk/ngwaf/v20180125"
 	open "terraform-provider-tencentcloudenterprise/sdk/open/v20201202"
-	audit "terraform-provider-tencentcloudenterprise/sdk/cloudaudit/v20190304"
 	organization "terraform-provider-tencentcloudenterprise/sdk/organization/v20220508"
+	postgre "terraform-provider-tencentcloudenterprise/sdk/postgres/v20170312"
 	redis "terraform-provider-tencentcloudenterprise/sdk/redis/v20180412"
 	tag "terraform-provider-tencentcloudenterprise/sdk/tag/v20180813"
 	tbase "terraform-provider-tencentcloudenterprise/sdk/tbase/v20190107"
@@ -59,6 +60,8 @@ import (
 	turbofs "terraform-provider-tencentcloudenterprise/sdk/turbofs/v20190719"
 	vpc "terraform-provider-tencentcloudenterprise/sdk/vpc/v20170312"
 	vpcdns "terraform-provider-tencentcloudenterprise/sdk/vpcdns/v20191025"
+	yjn "terraform-provider-tencentcloudenterprise/sdk/yjn/v20240320"
+
 	intlProfile "github.com/tencentcloud/tencentcloud-sdk-go-intl-en/tencentcloud/common/profile"
 	mdl "github.com/tencentcloud/tencentcloud-sdk-go-intl-en/tencentcloud/mdl/v20200326"
 	antiddos "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/antiddos/v20200309"
@@ -79,14 +82,12 @@ import (
 	emr "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/emr/v20190103"
 	es "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/es/v20180416"
 	gaap "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/gaap/v20180529"
-	kms "terraform-provider-tencentcloudenterprise/sdk/kms/v20190118"
 	lighthouse "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/lighthouse/v20200324"
 	css "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/live/v20180801"
 	mariadb "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/mariadb/v20170312"
 	mongodb "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/mongodb/v20190725"
 	monitor "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/monitor/v20180724"
 	mps "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/mps/v20190612"
-	postgre "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/postgres/v20170312"
 	privatedns "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/privatedns/v20201028"
 	pts "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/pts/v20210728"
 	rum "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/rum/v20210622"
@@ -94,7 +95,6 @@ import (
 	sms "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sms/v20210111"
 	sqlserver "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sqlserver/v20180328"
 	sslCertificate "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/ssl/v20191205"
-	ssm "terraform-provider-tencentcloudenterprise/sdk/ssm/v20190923"
 	sts "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sts/v20180813"
 	tat "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tat/v20201028"
 	tcaplusdb "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tcaplusdb/v20190823"
@@ -102,6 +102,8 @@ import (
 	tdcpg "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tdcpg/v20211118"
 	teo "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/teo/v20220901"
 	ssl "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/wss/v20180426"
+	kms "terraform-provider-tencentcloudenterprise/sdk/kms/v20190118"
+	ssm "terraform-provider-tencentcloudenterprise/sdk/ssm/v20190923"
 )
 
 const (
@@ -756,8 +758,8 @@ func (me *TencentCloudClient) UsePostgresqlClient() *postgre.Client {
 		return me.postgreConn
 	}
 
-	cpf := me.NewClientProfile(300)
-	me.postgreConn, _ = postgre.NewClient(me.Credential, me.Region, cpf)
+	cpf := me.NewClientProfileTce(300)
+	me.postgreConn, _ = postgre.NewClient(me.CredentialTce, me.Region, cpf)
 	me.postgreConn.WithHttpTransport(&LogRoundTripper{})
 
 	return me.postgreConn

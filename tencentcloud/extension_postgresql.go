@@ -1,0 +1,109 @@
+package tencentcloud
+
+const (
+	POSTGRESQL_PAYTYPE_PREPAID  = "prepaid"
+	POSTGRESQL_PAYTYPE_POSTPAID = "postpaid"
+
+	COMMON_PAYTYPE_PREPAID  = "PREPAID"
+	COMMON_PAYTYPE_POSTPAID = "POSTPAID_BY_HOUR"
+)
+
+var POSTGRESQL_PAYTYPE = []string{
+	COMMON_PAYTYPE_PREPAID,
+	COMMON_PAYTYPE_POSTPAID,
+}
+
+const (
+	POSTGRESQL_DB_CHARSET_UTF8   = "UTF8"
+	POSTGRESQL_DB_CHARSET_LATIN1 = "LATIN1"
+)
+
+var POSTGRESQL_DB_CHARSET = []string{
+	POSTGRESQL_DB_CHARSET_UTF8,
+	POSTGRESQL_DB_CHARSET_LATIN1,
+}
+
+const (
+	POSTGRESQL_STORAGE_TYPE_CLOUD_TCS = "CLOUD_TCS"
+)
+
+var POSTGRESQL_STORAGE_TYPE = []string{
+	POSTGRESQL_STORAGE_TYPE_CLOUD_TCS,
+}
+
+const (
+	POSTGRESQL_DB_ENGINE_POSTGRESQL       = "postgresql"
+	POSTGRESQL_DB_ENGINE_MSSQL_COMPATIBLE = "mssql_compatible"
+)
+
+var POSTGRESQL_DB_ENGINE = []string{
+	POSTGRESQL_DB_ENGINE_POSTGRESQL,
+	POSTGRESQL_DB_ENGINE_MSSQL_COMPATIBLE,
+}
+
+const (
+	POSTGRESQL_CATEGORY_BASIC             = "Basic"
+	POSTGRESQL_CATEGORY_HIGH_AVAILABILITY = "HighAvailability"
+	POSTGRESQL_CATEGORY_CLUSTER           = "Cluster"
+)
+
+var POSTGRESQL_CATEGORY = []string{
+	POSTGRESQL_CATEGORY_BASIC,
+	POSTGRESQL_CATEGORY_HIGH_AVAILABILITY,
+	POSTGRESQL_CATEGORY_CLUSTER,
+}
+
+const (
+	POSTGRESQL_KERNEL_UPGRADE_IMMEDIATELY     = 0
+	POSTGRESQL_KERNEL_UPGRADE_SPECIFIED_TIME  = 1
+	POSTGRESQL_KERNEL_UPGRADE_MAINTAIN_WINDOW = 2
+)
+
+const (
+	POSTGRESQL_STAUTS_RUNNING  = "running"
+	POSTGRESQL_STATUS_ISOLATED = "isolated"
+	POSTGRESQL_STATUS_OFFLINE  = "offline"
+)
+
+var POSTGRESQL_RETRYABLE_STATUS = []string{
+	"applying",
+	"init",
+	"initing",
+	"expanding",
+	"switching",
+	"deployment changing",
+	"restarting",
+	"isolating",
+	"disisolating",
+	"job running",
+	"migrating",
+	"waitSwitch",
+	"network changing",
+	"upgrading",
+	"audit-switching",
+	"primary-switching",
+	"cloning",
+	"parameter modifying",
+	"log-switching",
+	"restoring",
+}
+
+const (
+	POSTGRESQL_ACCOUNT_TYPE_NORMAL = "normal"
+	POSTGRESQL_ACCOUNT_TYPE_SUPER  = "tencentDBSuper"
+)
+
+var POSTGRESQL_ACCOUNT_TYPE = []string{
+	POSTGRESQL_ACCOUNT_TYPE_NORMAL,
+	POSTGRESQL_ACCOUNT_TYPE_SUPER,
+}
+
+const (
+	POSTGRESQL_HA_SYNC_MODE_ASYNC     = "Async"
+	POSTGRESQL_HA_SYNC_MODE_SEMI_SYNC = "Semi-sync"
+)
+
+var POSTGRESQL_HA_SYNC_MODE = []string{
+	POSTGRESQL_HA_SYNC_MODE_ASYNC,
+	POSTGRESQL_HA_SYNC_MODE_SEMI_SYNC,
+}

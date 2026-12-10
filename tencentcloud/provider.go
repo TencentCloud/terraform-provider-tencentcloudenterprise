@@ -283,39 +283,22 @@ Tencent Kubernetes Engine(TKE)
 TencentDB for PostgreSQL(PostgreSQL)
 
 	  Data Source
-		tencentcloudenterprise_postgresql_instances
-		tencentcloudenterprise_postgresql_specinfos
-		tencentcloudenterprise_postgresql_xlogs
-		tencentcloudenterprise_postgresql_parameter_templates
-		tencentcloudenterprise_postgresql_readonly_groups
-		tencentcloudenterprise_postgresql_base_backups
-		tencentcloudenterprise_postgresql_log_backups
-		tencentcloudenterprise_postgresql_backup_download_urls
 		tencentcloudenterprise_postgresql_db_instance_classes
+		tencentcloudenterprise_postgresql_db_versions
 		tencentcloudenterprise_postgresql_default_parameters
-		tencentcloudenterprise_postgresql_recovery_time
+		tencentcloudenterprise_postgresql_instances
 		tencentcloudenterprise_postgresql_regions
-		tencentcloudenterprise_postgresql_db_instance_versions
 		tencentcloudenterprise_postgresql_zones
 
 	  Resource
-		tencentcloudenterprise_postgresql_instance
-		tencentcloudenterprise_postgresql_readonly_instance
-		tencentcloudenterprise_postgresql_readonly_group
-		tencentcloudenterprise_postgresql_readonly_attachment
-		tencentcloudenterprise_postgresql_parameter_template
+		tencentcloudenterprise_postgresql_account
 		tencentcloudenterprise_postgresql_backup_plan_config
+		tencentcloudenterprise_postgresql_database
+		tencentcloudenterprise_postgresql_instance
+		tencentcloudenterprise_postgresql_instance_ha_config
+		tencentcloudenterprise_postgresql_instance_network_access
+		tencentcloudenterprise_postgresql_parameters
 		tencentcloudenterprise_postgresql_security_group_config
-		tencentcloudenterprise_postgresql_backup_download_restriction_config
-		tencentcloudenterprise_postgresql_restart_db_instance_operation
-		tencentcloudenterprise_postgresql_renew_db_instance_operation
-		tencentcloudenterprise_postgresql_isolate_db_instance_operation
-		tencentcloudenterprise_postgresql_disisolate_db_instance_operation
-		tencentcloudenterprise_postgresql_rebalance_readonly_group_operation
-		tencentcloudenterprise_postgresql_delete_log_backup_operation
-		tencentcloudenterprise_postgresql_modify_account_remark_operation
-		tencentcloudenterprise_postgresql_modify_switch_time_period_operation
-		tencentcloudenterprise_postgresql_base_backup
 
 Virtual Private Cloud(VPC)
 
@@ -693,34 +676,34 @@ func Provider() *schema.Provider {
 		},
 
 		DataSourcesMap: map[string]*schema.Resource{
-			"tencentcloudenterprise_as_instances":                         dataSourceTencentCloudAsInstances(),
-			"tencentcloudenterprise_as_last_activity":                     dataSourceTencentCloudAsLastActivity(),
-			"tencentcloudenterprise_as_scaling_configs":                   dataSourceTencentCloudAsScalingConfigs(),
-			"tencentcloudenterprise_as_scaling_groups":                    dataSourceTencentCloudAsScalingGroups(),
-			"tencentcloudenterprise_as_scaling_policies":                  dataSourceTencentCloudAsScalingPolicies(),
-			"tencentcloudenterprise_availability_regions":                 dataSourceTencentCloudAvailabilityRegions(),
-			"tencentcloudenterprise_availability_zones":                   dataSourceTencentCloudAvailabilityZones(),
-			"tencentcloudenterprise_availability_zones_by_product":        dataSourceTencentCloudAvailabilityZonesByProduct(),
-			"tencentcloudenterprise_bms_instances":                        dataTencentCloudBmsInstances(),
-			"tencentcloudenterprise_bms_placement_groups":                 dataTencentCloudBmsPlacementGroup(),
-			"tencentcloudenterprise_bms_flavors":                          dataTencentCloudBmsFlavors(),
-			"tencentcloudenterprise_bh_devices":                           DataSourceTencentCloudBhDevices(),
-			"tencentcloudenterprise_brc_autobackup_policies":              dataSourceTencentCloudBrcAutoBackupPolicies(),
-			"tencentcloudenterprise_brc_backups":                          dataSourceTencentCloudBrcBackups(),
-			"tencentcloudenterprise_brc_resource_backup_overview":         dataSourceTencentCloudBrcResourceBackupOverview(),
-			"tencentcloudenterprise_cbs_snapshot_policies":                dataSourceTencentCloudCbsSnapshotPolicies(),
-			"tencentcloudenterprise_cbs_snapshots":                        dataSourceTencentCloudCbsSnapshots(),
-			"tencentcloudenterprise_cbs_storages":                         dataSourceTencentCloudCbsStorages(),
-			"tencentcloudenterprise_cbs_storages_set":                     dataSourceTencentCloudCbsStoragesSet(),
-			"tencentcloudenterprise_ccn_bandwidth_limits":                 dataSourceTencentCloudCcnBandwidthLimits(),
-			"tencentcloudenterprise_ccn_instances":                        dataSourceTencentCloudCcnInstances(),
-			"tencentcloudenterprise_ccn_route_tables":                     dataSourceTencentCloudCcnRouteTables(),
-			"tencentcloudenterprise_cfs_access_groups":                    dataSourceTencentCloudCfsAccessGroups(),
-			"tencentcloudenterprise_cfs_access_rules":                     dataSourceTencentCloudCfsAccessRules(),
-			"tencentcloudenterprise_cfs_available_zone":                   dataSourceTencentCloudCfsAvailableZone(),
-			"tencentcloudenterprise_cfs_file_system_clients":              dataSourceTencentCloudCfsFileSystemClients(),
-			"tencentcloudenterprise_cfs_file_systems":                     dataSourceTencentCloudCfsFileSystems(),
-			"tencentcloudenterprise_cfs_mount_targets":                    dataSourceTencentCloudCfsMountTargets(),
+			"tencentcloudenterprise_as_instances":                  dataSourceTencentCloudAsInstances(),
+			"tencentcloudenterprise_as_last_activity":              dataSourceTencentCloudAsLastActivity(),
+			"tencentcloudenterprise_as_scaling_configs":            dataSourceTencentCloudAsScalingConfigs(),
+			"tencentcloudenterprise_as_scaling_groups":             dataSourceTencentCloudAsScalingGroups(),
+			"tencentcloudenterprise_as_scaling_policies":           dataSourceTencentCloudAsScalingPolicies(),
+			"tencentcloudenterprise_availability_regions":          dataSourceTencentCloudAvailabilityRegions(),
+			"tencentcloudenterprise_availability_zones":            dataSourceTencentCloudAvailabilityZones(),
+			"tencentcloudenterprise_availability_zones_by_product": dataSourceTencentCloudAvailabilityZonesByProduct(),
+			"tencentcloudenterprise_bms_instances":                 dataTencentCloudBmsInstances(),
+			"tencentcloudenterprise_bms_placement_groups":          dataTencentCloudBmsPlacementGroup(),
+			"tencentcloudenterprise_bms_flavors":                   dataTencentCloudBmsFlavors(),
+			"tencentcloudenterprise_bh_devices":                    DataSourceTencentCloudBhDevices(),
+			"tencentcloudenterprise_brc_autobackup_policies":       dataSourceTencentCloudBrcAutoBackupPolicies(),
+			"tencentcloudenterprise_brc_backups":                   dataSourceTencentCloudBrcBackups(),
+			"tencentcloudenterprise_brc_resource_backup_overview":  dataSourceTencentCloudBrcResourceBackupOverview(),
+			"tencentcloudenterprise_cbs_snapshot_policies":         dataSourceTencentCloudCbsSnapshotPolicies(),
+			"tencentcloudenterprise_cbs_snapshots":                 dataSourceTencentCloudCbsSnapshots(),
+			"tencentcloudenterprise_cbs_storages":                  dataSourceTencentCloudCbsStorages(),
+			"tencentcloudenterprise_cbs_storages_set":              dataSourceTencentCloudCbsStoragesSet(),
+			"tencentcloudenterprise_ccn_bandwidth_limits":          dataSourceTencentCloudCcnBandwidthLimits(),
+			"tencentcloudenterprise_ccn_instances":                 dataSourceTencentCloudCcnInstances(),
+			"tencentcloudenterprise_ccn_route_tables":              dataSourceTencentCloudCcnRouteTables(),
+			"tencentcloudenterprise_cfs_access_groups":             dataSourceTencentCloudCfsAccessGroups(),
+			"tencentcloudenterprise_cfs_access_rules":              dataSourceTencentCloudCfsAccessRules(),
+			"tencentcloudenterprise_cfs_available_zone":            dataSourceTencentCloudCfsAvailableZone(),
+			"tencentcloudenterprise_cfs_file_system_clients":       dataSourceTencentCloudCfsFileSystemClients(),
+			"tencentcloudenterprise_cfs_file_systems":              dataSourceTencentCloudCfsFileSystems(),
+			"tencentcloudenterprise_cfs_mount_targets":             dataSourceTencentCloudCfsMountTargets(),
 			//"tencentcloudenterprise_cfw_edge_fw_switches":                 dataSourceTencentCloudCfwEdgeFwSwitches(),
 			"tencentcloudenterprise_cfw_nat_fw_switches": dataSourceTencentCloudCfwNatFwSwitches(),
 			"tencentcloudenterprise_cfw_vpc_fw_switches": dataSourceTencentCloudCfwVpcFwSwitches(),
@@ -790,24 +773,24 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_cvm_image_share_permission":       dataSourceTencentCloudCvmImageSharePermission(),
 			"tencentcloudenterprise_cvm_images":                       dataSourceTencentCloudImages(),
 			// "tencentcloudenterprise_cvm_import_image_os":                       dataSourceTencentCloudCvmImportImageOs(),
-			"tencentcloudenterprise_cvm_instance_types":                       dataSourceInstanceTypes(),
-			"tencentcloudenterprise_cvm_instance_vnc_url":                     dataSourceTencentCloudCvmInstanceVncUrl(),
-			"tencentcloudenterprise_cvm_instances":                            dataSourceTencentCloudInstances(),
-			"tencentcloudenterprise_cvm_instances_modification":               dataSourceTencentCloudCvmInstancesModification(),
-			"tencentcloudenterprise_cvm_instances_set":                        dataSourceTencentCloudInstancesSet(),
-			"tencentcloudenterprise_cvm_key_pairs":                            dataSourceTencentCloudKeyPairs(),
-			"tencentcloudenterprise_cvm_placement_groups":                     dataSourceTencentCloudPlacementGroups(),
-			"tencentcloudenterprise_dc_access_points":                         dataSourceTencentCloudDcAccessPoints(),
-			"tencentcloudenterprise_dc_instances":                             dataSourceTencentCloudDcInstances(),
-			"tencentcloudenterprise_dcdb_accounts":                            dataSourceTencentCloudDcdbAccounts(),
-			"tencentcloudenterprise_dcdb_database_objects":                    dataSourceTencentCloudDcdbDatabaseObjects(),
-			"tencentcloudenterprise_dcdb_database_tables":                     dataSourceTencentCloudDcdbDatabaseTables(),
-			"tencentcloudenterprise_dcdb_databases":                           dataSourceTencentCloudDcdbDatabases(),
-			"tencentcloudenterprise_dcdb_instances":                           dataSourceTencentCloudDcdbInstances(),
-			"tencentcloudenterprise_dcdb_parameters":                          dataSourceTencentCloudDcdbParameters(),
-			"tencentcloudenterprise_dcdb_security_groups":                     dataSourceTencentCloudDcdbSecurityGroups(),
-			"tencentcloudenterprise_dcdb_shards":                              dataSourceTencentCloudDcdbShards(),
-			"tencentcloudenterprise_dcx_instances":                            dataSourceTencentCloudDcxInstances(),
+			"tencentcloudenterprise_cvm_instance_types":         dataSourceInstanceTypes(),
+			"tencentcloudenterprise_cvm_instance_vnc_url":       dataSourceTencentCloudCvmInstanceVncUrl(),
+			"tencentcloudenterprise_cvm_instances":              dataSourceTencentCloudInstances(),
+			"tencentcloudenterprise_cvm_instances_modification": dataSourceTencentCloudCvmInstancesModification(),
+			"tencentcloudenterprise_cvm_instances_set":          dataSourceTencentCloudInstancesSet(),
+			"tencentcloudenterprise_cvm_key_pairs":              dataSourceTencentCloudKeyPairs(),
+			"tencentcloudenterprise_cvm_placement_groups":       dataSourceTencentCloudPlacementGroups(),
+			"tencentcloudenterprise_dc_access_points":           dataSourceTencentCloudDcAccessPoints(),
+			"tencentcloudenterprise_dc_instances":               dataSourceTencentCloudDcInstances(),
+			"tencentcloudenterprise_dcdb_accounts":              dataSourceTencentCloudDcdbAccounts(),
+			"tencentcloudenterprise_dcdb_database_objects":      dataSourceTencentCloudDcdbDatabaseObjects(),
+			"tencentcloudenterprise_dcdb_database_tables":       dataSourceTencentCloudDcdbDatabaseTables(),
+			"tencentcloudenterprise_dcdb_databases":             dataSourceTencentCloudDcdbDatabases(),
+			"tencentcloudenterprise_dcdb_instances":             dataSourceTencentCloudDcdbInstances(),
+			"tencentcloudenterprise_dcdb_parameters":            dataSourceTencentCloudDcdbParameters(),
+			"tencentcloudenterprise_dcdb_security_groups":       dataSourceTencentCloudDcdbSecurityGroups(),
+			"tencentcloudenterprise_dcdb_shards":                dataSourceTencentCloudDcdbShards(),
+			"tencentcloudenterprise_dcx_instances":              dataSourceTencentCloudDcxInstances(),
 			//"tencentcloudenterprise_drc_vip_status":                            dataSourceTencentCloudDrcVipStatus(),
 			//"tencentcloudenterprise_drc_drill_groups":                          dataSourceTencentCloudDrcDrillGroups(),
 			//"tencentcloudenterprise_drc_disaster_recovery_operations":          dataSourceTencentCloudDrcDisasterRecoveryOperations(),
@@ -827,6 +810,12 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_ngwaf_user_domains":                        dataSourceTencentCloudNgwafUserDomains(),
 			"tencentcloudenterprise_organization_nodes":                        dataSourceTencentCloudOrganizationNodes(),
 			"tencentcloudenterprise_organization_members":                      dataSourceTencentCloudOrganizationMembers(),
+			"tencentcloudenterprise_postgresql_db_instance_classes":            dataSourceTencentCloudPostgresqlDbInstanceClasses(),
+			"tencentcloudenterprise_postgresql_db_versions":                    dataSourceTencentCloudPostgresqlDbVersions(),
+			"tencentcloudenterprise_postgresql_default_parameters":             dataSourceTencentCloudPostgresqlDefaultParameters(),
+			"tencentcloudenterprise_postgresql_instances":                      dataSourceTencentCloudPostgresqlInstances(),
+			"tencentcloudenterprise_postgresql_regions":                        dataSourceTencentCloudPostgresqlRegions(),
+			"tencentcloudenterprise_postgresql_zones":                          dataSourceTencentCloudPostgresqlZones(),
 			"tencentcloudenterprise_redis_backup":                              dataSourceTencentCloudRedisBackup(),
 			"tencentcloudenterprise_redis_backup_download_info":                dataSourceTencentCloudRedisBackupDownloadInfo(),
 			"tencentcloudenterprise_redis_instance_node_info":                  dataSourceTencentCloudRedisInstanceNodeInfo(),
@@ -912,7 +901,7 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_vpc_nat_gateways":              dataSourceTencentCloudNatGateways(),
 			"tencentcloudenterprise_vpc_net_detect_state_check":    dataSourceTencentCloudVpcNetDetectStateCheck(),
 			"tencentcloudenterprise_vpc_net_detect_states":         dataSourceTencentCloudVpcNetDetectStates(),
-			"tencentcloudenterprise_vpc_peer_connects":              dataSourceTencentCloudVpcPeerConnects(),
+			"tencentcloudenterprise_vpc_peer_connects":             dataSourceTencentCloudVpcPeerConnects(),
 			"tencentcloudenterprise_vpc_private_ip_addresses":      dataSourceTencentCloudVpcPrivateIpAddresses(),
 			"tencentcloudenterprise_vpc_resource_dashboard":        dataSourceTencentCloudVpcResourceDashboard(),
 			"tencentcloudenterprise_vpc_route_tables":              dataSourceTencentCloudVpcRouteTables(),
@@ -922,11 +911,11 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_vpc_subnets":                   dataSourceTencentCloudVpcSubnets(),
 			"tencentcloudenterprise_vpc_template_limits":           dataSourceTencentCloudVpcTemplateLimits(),
 
-			"tencentcloudenterprise_vpcdns_zones":         dataSourceTencentCloudVpcDnsZones(),
-			"tencentcloudenterprise_vpcdns_zone_records":  dataSourceTencentCloudVpcDnsZoneRecords(),
-			"tencentcloudenterprise_vpcdns_forward_rules": dataSourceTencentCloudVpcDnsForwardRules(),
-			"tencentcloudenterprise_cwp_machines_simple":  dataSourceTencentCloudCwpMachinesSimple(),
-			"tencentcloudenterprise_dc_gateway_ccn_routes":                     dataSourceTencentCloudDcGatewayCCNRoutes(),
+			"tencentcloudenterprise_vpcdns_zones":          dataSourceTencentCloudVpcDnsZones(),
+			"tencentcloudenterprise_vpcdns_zone_records":   dataSourceTencentCloudVpcDnsZoneRecords(),
+			"tencentcloudenterprise_vpcdns_forward_rules":  dataSourceTencentCloudVpcDnsForwardRules(),
+			"tencentcloudenterprise_cwp_machines_simple":   dataSourceTencentCloudCwpMachinesSimple(),
+			"tencentcloudenterprise_dc_gateway_ccn_routes": dataSourceTencentCloudDcGatewayCCNRoutes(),
 			//"tencentcloudenterprise_ccn_cross_border_compliance":               dataSourceTencentCloudCcnCrossBorderCompliance(),
 			//"tencentcloudenterprise_ccn_cross_border_flow_monitor":             dataSourceTencentCloudCcnCrossBorderFlowMonitor(),
 			//"tencentcloudenterprise_ccn_cross_border_region_bandwidth_limits":  dataSourceTencentCloudCcnCrossBorderRegionBandwidthLimits(),
@@ -938,7 +927,7 @@ func Provider() *schema.Provider {
 			//"tencentcloudenterprise_clb_target_groups":                         dataSourceTencentCloudClbTargetGroups(),
 			//"tencentcloudenterprise_cvm_chc_denied_actions":                    dataSourceTencentCloudCvmChcDeniedActions(),
 			//"tencentcloudenterprise_cvm_chc_hosts":                             dataSourceTencentCloudCvmChcHosts(),
-			"tencentcloudenterprise_dc_gateway_instances":                      dataSourceTencentCloudDcGatewayInstances(),
+			"tencentcloudenterprise_dc_gateway_instances": dataSourceTencentCloudDcGatewayInstances(),
 			//"tencentcloudenterprise_dc_internet_address_quota":              dataSourceTencentCloudDcInternetAddressQuota(),
 			//"tencentcloudenterprise_dc_internet_address_statistics":         dataSourceTencentCloudDcInternetAddressStatistics(),
 			//"tencentcloudenterprise_dc_public_direct_connect_tunnel_routes": dataSourceTencentCloudDcPublicDirectConnectTunnelRoutes(),
@@ -966,9 +955,9 @@ func Provider() *schema.Provider {
 		},
 
 		ResourcesMap: map[string]*schema.Resource{
-			"tencentcloudenterprise_apm_instance":                      resourceTencentCloudApmInstance(),
-			"tencentcloudenterprise_as_attachment":                     resourceTencentCloudAsAttachment(),
-			"tencentcloudenterprise_as_lifecycle_hook":                 resourceTencentCloudAsLifecycleHook(),
+			"tencentcloudenterprise_apm_instance":      resourceTencentCloudApmInstance(),
+			"tencentcloudenterprise_as_attachment":     resourceTencentCloudAsAttachment(),
+			"tencentcloudenterprise_as_lifecycle_hook": resourceTencentCloudAsLifecycleHook(),
 			//"tencentcloudenterprise_as_load_balancer":                               resourceTencentCloudAsLoadBalancer(),
 			"tencentcloudenterprise_as_notification":      resourceTencentCloudAsNotification(),
 			"tencentcloudenterprise_as_protect_instances": resourceTencentCloudAsProtectInstances(),
@@ -1080,7 +1069,7 @@ func Provider() *schema.Provider {
 			//"tencentcloudenterprise_cfw_sync_route":               resourceTencentCloudCfwSyncRoute(),
 			"tencentcloudenterprise_cfw_vpc_firewall_switch": resourceTencentCloudCfwVpcFirewallSwitch(),
 			//"tencentcloudenterprise_cfw_sg_rule":                  resourceTencentCloudCfwSgRule(),
-			"tencentcloudenterprise_ckafka_acl":                   resourceTencentCloudCkafkaAcl(),
+			"tencentcloudenterprise_ckafka_acl": resourceTencentCloudCkafkaAcl(),
 			//"tencentcloudenterprise_ckafka_acl_rule":                     resourceTencentCloudCkafkaAclRule(),
 			//"tencentcloudenterprise_ckafka_connect_resource":             resourceTencentCloudCkafkaConnectResource(),
 			//"tencentcloudenterprise_ckafka_consumer_group":               resourceTencentCloudCkafkaConsumerGroup(),
@@ -1113,7 +1102,7 @@ func Provider() *schema.Provider {
 			//"tencentcloudenterprise_clb_target_group":                               resourceTencentCloudClbTargetGroup(),
 			//"tencentcloudenterprise_clb_target_group_attachment":                    resourceTencentCloudClbTargetGroupAttachment(),
 			//"tencentcloudenterprise_clb_target_group_instance_attachment":           resourceTencentCloudClbTGAttachmentInstance(),
-			"tencentcloudenterprise_cls_buy_service":                                            resourceTencentCloudClsBuyService(),
+			"tencentcloudenterprise_cls_buy_service":       resourceTencentCloudClsBuyService(),
 			"tencentcloudenterprise_cls_alarm":             resourceTencentCloudClsAlarm(),
 			"tencentcloudenterprise_cls_alarm_notice":      resourceTencentCloudClsAlarmNotice(),
 			"tencentcloudenterprise_cls_notice_content":    resourceTencentCloudClsNoticeContent(),
@@ -1130,15 +1119,15 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_cls_topic":         resourceTencentCloudClsTopic(),
 			"tencentcloudenterprise_cos_bucket":        resourceTencentCloudCosBucket(),
 			//"tencentcloudenterprise_cos_bucket_domain_certificate_attachment": resourceTencentCloudCosBucketDomainCertificateAttachment(),
-			"tencentcloudenterprise_cos_bucket_object": resourceTencentCloudCosBucketObject(),
-			"tencentcloudenterprise_cos_bucket_policy": resourceTencentCloudCosBucketPolicy(),
-			"tencentcloudenterprise_csp_open_cos_billing":                                      resourceTencentCloudCspOpenCosBilling(),
-			"tencentcloudenterprise_csp_bucket":        resourceTencentCloudCspBucket(),
+			"tencentcloudenterprise_cos_bucket_object":    resourceTencentCloudCosBucketObject(),
+			"tencentcloudenterprise_cos_bucket_policy":    resourceTencentCloudCosBucketPolicy(),
+			"tencentcloudenterprise_csp_open_cos_billing": resourceTencentCloudCspOpenCosBilling(),
+			"tencentcloudenterprise_csp_bucket":           resourceTencentCloudCspBucket(),
 			//"tencentcloudenterprise_csp_bucket_domain_certificate_attachment": resourceTencentCloudCspBucketDomainCertificateAttachment(),
-			"tencentcloudenterprise_csp_bucket_object":                       resourceTencentCloudCspBucketObject(),
-			"tencentcloudenterprise_csp_bucket_policy":                       resourceTencentCloudCspBucketPolicy(),
-			"tencentcloudenterprise_csp_bucket_notification":                 resourceTencentCloudCspBucketNotification(),
-			"tencentcloudenterprise_csp_bucket_backup_setting":               resourceTencentCloudCspBucketBackupSetting(),
+			"tencentcloudenterprise_csp_bucket_object":         resourceTencentCloudCspBucketObject(),
+			"tencentcloudenterprise_csp_bucket_policy":         resourceTencentCloudCspBucketPolicy(),
+			"tencentcloudenterprise_csp_bucket_notification":   resourceTencentCloudCspBucketNotification(),
+			"tencentcloudenterprise_csp_bucket_backup_setting": resourceTencentCloudCspBucketBackupSetting(),
 			//"tencentcloudenterprise_cvm_chc_config":                                 resourceTencentCloudCvmChcConfig(),
 			//"tencentcloudenterprise_cvm_container_cluster":                          resourceTencentCloudContainerCluster(),
 			//"tencentcloudenterprise_cvm_container_cluster_instance": resourceTencentCloudContainerClusterInstance(),
@@ -1197,10 +1186,10 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_eip_normal_address_return": resourceTencentCloudEipNormalAddressReturn(),
 			//"tencentcloudenterprise_eks_cluster":                                    resourceTencentCloudEksCluster(),
 			//"tencentcloudenterprise_eks_container_instance":                         resourceTencentCloudEksContainerInstance(),
-			"tencentcloudenterprise_cic_external_saml_identity_provider": resourceTencentCloudCicExternalSamlIdentityProvider(),
-			"tencentcloudenterprise_cic_group":                           resourceTencentCloudCicGroup(),
-			"tencentcloudenterprise_cic_role_assignment":                 resourceTencentCloudCicRoleAssignment(),
-			"tencentcloudenterprise_cic_role_configuration":              resourceTencentCloudCicRoleConfiguration(),
+			"tencentcloudenterprise_cic_external_saml_identity_provider":                        resourceTencentCloudCicExternalSamlIdentityProvider(),
+			"tencentcloudenterprise_cic_group":                                                  resourceTencentCloudCicGroup(),
+			"tencentcloudenterprise_cic_role_assignment":                                        resourceTencentCloudCicRoleAssignment(),
+			"tencentcloudenterprise_cic_role_configuration":                                     resourceTencentCloudCicRoleConfiguration(),
 			"tencentcloudenterprise_cic_role_configuration_permission_custom_policy_attachment": resourceTencentCloudCicRoleConfigurationPermissionCustomPolicyAttachment(),
 			"tencentcloudenterprise_cic_role_configuration_permission_policy_attachment":        resourceTencentCloudCicRoleConfigurationPermissionPolicyAttachment(),
 			"tencentcloudenterprise_cic_provision_role_configuration_operation":                 resourceTencentCloudCicProvisionRoleConfigurationOperation(),
@@ -1227,6 +1216,14 @@ func Provider() *schema.Provider {
 			// not supported by tce
 			"tencentcloudenterprise_organization_org_manage_policy":        resourceTencentCloudOrganizationOrgManagePolicy(),
 			"tencentcloudenterprise_organization_org_manage_policy_target": resourceTencentCloudOrganizationOrgManagePolicyTarget(),
+			"tencentcloudenterprise_postgresql_account":                    resourceTencentCloudPostgresqlAccount(),
+			"tencentcloudenterprise_postgresql_backup_plan_config":         resourceTencentCloudPostgresqlBackupPlanConfig(),
+			"tencentcloudenterprise_postgresql_database":                   resourceTencentCloudPostgresqlDatabase(),
+			"tencentcloudenterprise_postgresql_instance":                   resourceTencentCloudPostgresqlInstance(),
+			"tencentcloudenterprise_postgresql_instance_ha_config":         resourceTencentCloudPostgresqlInstanceHaConfig(),
+			"tencentcloudenterprise_postgresql_instance_network_access":    resourceTencentCloudPostgresqlInstanceNetworkAccess(),
+			"tencentcloudenterprise_postgresql_parameters":                 resourceTencentCloudPostgresqlParameters(),
+			"tencentcloudenterprise_postgresql_security_group_config":      resourceTencentCloudPostgresqlSecurityGroupConfig(),
 			//"tencentcloudenterprise_organization_org_member_email": resourceTencentCloudOrganizationOrgMemberEmail(),
 			//"tencentcloudenterprise_organization_org_member_auth_identity_attachment": resourceTencentCloudOrganizationOrgMemberAuthIdentityAttachment(),
 			//"tencentcloudenterprise_organization_org_member_policy_attachment": resourceTencentCloudOrganizationOrgMemberPolicyAttachment(),
@@ -1251,13 +1248,13 @@ func Provider() *schema.Provider {
 			//"tencentcloudenterprise_redis_upgrade_proxy_version_operation":          resourceTencentCloudRedisUpgradeProxyVersionOperation(),
 			//"tencentcloudenterprise_reserved_instance":                              resourceTencentCloudReservedInstance(),
 			// "tencentcloudenterprise_cdc_dedicated_cluster_image_cache": resourceTencentCloudCdcDedicatedClusterImageCache(), // SDK 中暂无此API - CreateDedicatedClusterImageCache 和 DeleteDedicatedClusterImageCache 接口暂未实现
-			"tencentcloudenterprise_soc_buy_service":                                            resourceTencentCloudSocBuyService(),
-			"tencentcloudenterprise_ssm_buy_service":                                            resourceTencentCloudSsmBuyService(),
-			"tencentcloudenterprise_ssm_secret":                                   resourceTencentCloudSsmSecret(),
-			"tencentcloudenterprise_ssm_secret_version":                           resourceTencentCloudSsmSecretVersion(),
-			"tencentcloudenterprise_tbase_instance":                               resourceTencentCloudTbaseInstance(),
-			"tencentcloudenterprise_tbase_pg_instance":                            resourceTencentCloudTbasePGInstance(),
-			"tencentcloudenterprise_tbase_pg_instance_vip":                        resourceTencentCloudTbasePGInstanceVip(),
+			"tencentcloudenterprise_soc_buy_service":       resourceTencentCloudSocBuyService(),
+			"tencentcloudenterprise_ssm_buy_service":       resourceTencentCloudSsmBuyService(),
+			"tencentcloudenterprise_ssm_secret":            resourceTencentCloudSsmSecret(),
+			"tencentcloudenterprise_ssm_secret_version":    resourceTencentCloudSsmSecretVersion(),
+			"tencentcloudenterprise_tbase_instance":        resourceTencentCloudTbaseInstance(),
+			"tencentcloudenterprise_tbase_pg_instance":     resourceTencentCloudTbasePGInstance(),
+			"tencentcloudenterprise_tbase_pg_instance_vip": resourceTencentCloudTbasePGInstanceVip(),
 			// "tencentcloudenterprise_tcr_create_image_signature_operation":         resourceTencentCloudTcrCreateImageSignatureOperation(),
 			"tencentcloudenterprise_tcr_customized_domain":                   resourceTencentCloudTcrCustomizedDomain(),
 			"tencentcloudenterprise_tcr_delete_image_operation":              resourceTencentCloudTcrDeleteImageOperation(),
