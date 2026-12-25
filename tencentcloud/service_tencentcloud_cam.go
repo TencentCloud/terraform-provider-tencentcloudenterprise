@@ -11,6 +11,8 @@ import (
 	"strings"
 	sdkErrors "terraform-provider-tencentcloudenterprise/sdk/common/errors"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
+	account "terraform-provider-tencentcloudenterprise/sdk/account/v20190325"
 	cam "terraform-provider-tencentcloudenterprise/sdk/cam/v20190116"
 	tchttp "terraform-provider-tencentcloudenterprise/sdk/common/http"
 	"terraform-provider-tencentcloudenterprise/tencentcloud/connectivity"
@@ -1742,12 +1744,43 @@ func (f *flexUint64) stringPtr() *string {
 	return &value
 }
 
+// flexInt64 accepts the number and string forms TCE 3.10.0 uses for the same field.
+type flexInt64 int64
+
+func (f *flexInt64) UnmarshalJSON(data []byte) error {
+	data = bytes.TrimSpace(data)
+	if len(data) == 0 || string(data) == "null" {
+		return nil
+	}
+	if data[0] == '"' {
+		var text string
+		if err := json.Unmarshal(data, &text); err != nil {
+			return err
+		}
+		if text == "" {
+			return nil
+		}
+		parsed, err := strconv.ParseInt(text, 10, 64)
+		if err != nil {
+			return err
+		}
+		*f = flexInt64(parsed)
+		return nil
+	}
+	var parsed int64
+	if err := json.Unmarshal(data, &parsed); err != nil {
+		return err
+	}
+	*f = flexInt64(parsed)
+	return nil
+}
+
 // listAttachedUserAllPoliciesCompatResponse decodes ListAttachedUserAllPolicies
 // when PolicyId, StrategyType and CreateMode are numbers instead of strings.
 type listAttachedUserAllPoliciesCompatResponse struct {
 	*tchttp.BaseResponse
 	Response *struct {
-		TotalNum   *int64 `json:"TotalNum,omitempty"`
+		TotalNum   *flexInt64 `json:"TotalNum,omitempty"`
 		PolicyList []struct {
 			PolicyId     *flexUint64                        `json:"PolicyId,omitempty"`
 			PolicyName   *string                            `json:"PolicyName,omitempty"`
@@ -1783,12 +1816,43 @@ func (me *CamService) listAttachedUserAllPolicies(request *cam.ListAttachedUserA
 type listUsersForGroupCompatResponse struct {
 	*tchttp.BaseResponse
 	Response *struct {
-		TotalNum *int64 `json:"TotalNum,omitempty"`
+		TotalNum *flexInt64 `json:"TotalNum,omitempty"`
 		UserInfo []struct {
 			Name *string `json:"Name,omitempty"`
 		} `json:"UserInfo,omitempty"`
 		RequestId *string `json:"RequestId,omitempty"`
 	} `json:"Response"`
+}
+
+func (me *CamService) DescribeCamMfaFlagById(ctx context.Context, id uint64) (loginFlag *account.SafeAuthFlag, actionFlag *account.SafeAuthFlag, errRet error) {
+	logId := getLogId(ctx)
+
+	request := account.NewGetSafeAuthConfigRequest()
+	request.UserUin = &id
+
+	var response *account.GetSafeAuthConfigResponse
+	err := resource.Retry(readRetryTimeout, func() *resource.RetryError {
+		ratelimit.Check(request.GetAction())
+		result, e := me.client.UseAccountClient().GetSafeAuthConfig(request)
+		if e != nil {
+			return retryError(unwrapParseJsonBusinessError(e))
+		}
+		log.Printf("[DEBUG]%s api[%s] success, request body [%s], response body [%s]\n",
+			logId, request.GetAction(), request.ToJsonString(), result.ToJsonString())
+		response = result
+		return nil
+	})
+	if err != nil {
+		errRet = err
+		return
+	}
+
+	if response == nil || response.Response == nil || response.Response.Flag == nil {
+		return
+	}
+	loginFlag = response.Response.Flag.LoginFlag
+	actionFlag = response.Response.Flag.ActionFlag
+	return
 }
 
 // lookupPolicyCreateMode reads CreateMode from ListPolicies. GetPolicy on TCE

@@ -1028,6 +1028,15 @@ type ApiKey struct {
 	// 状态(2:有效, 3:禁用)
 
 	Status *uint64 `json:"Status,omitempty" name:"Status"`
+	// 密钥Key
+
+	SecretKey *string `json:"SecretKey,omitempty" name:"SecretKey"`
+	// 来源
+
+	Source *uint64 `json:"Source,omitempty" name:"Source"`
+	// 备注
+
+	Remark *string `json:"Remark,omitempty" name:"Remark"`
 }
 
 type DeleteSubAccountResponse struct {

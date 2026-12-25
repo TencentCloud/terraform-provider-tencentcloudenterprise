@@ -168,6 +168,8 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_mariadb_hour_db_instance":           resourceTencentCloudMariadbHourDbInstance(),
 			"tencentcloudenterprise_tbase_pg_instance":                  resourceTencentCloudTbasePGInstance(),
 			"tencentcloudenterprise_cam_user":                           resourceTencentCloudCamUser(),
+			"tencentcloudenterprise_cam_api_key":                        resourceTencentCloudCamApiKey(),
+			"tencentcloudenterprise_cam_mfa_flag":                       resourceTencentCloudCamMfaFlag(),
 			"tencentcloudenterprise_cam_policy":                         resourceTencentCloudCamPolicy(),
 			"tencentcloudenterprise_cam_policy_by_name":                 resourceTencentCloudCamPolicyByName(),
 			"tencentcloudenterprise_cam_user_policy_attachment":         resourceTencentCloudCamUserPolicyAttachment(),

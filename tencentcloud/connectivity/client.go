@@ -7,6 +7,7 @@ import (
 	sts "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sts/v20180813"
 	"os"
 	"strconv"
+	account "terraform-provider-tencentcloudenterprise/sdk/account/v20190325"
 	cam "terraform-provider-tencentcloudenterprise/sdk/cam/v20190116"
 	cbs "terraform-provider-tencentcloudenterprise/sdk/cbs/v20170312"
 	cfs "terraform-provider-tencentcloudenterprise/sdk/cfs/v20190719"
@@ -44,6 +45,7 @@ type TencentCloudClient struct {
 	clbConn       *clb.Client
 	tagConn       *tag.Client
 	tdmqConn      *tdmq.Client
+	accountConn   *account.Client
 	camConn       *cam.Client
 	stsConn       *sts.Client
 	cfsConn       *cfs.Client
@@ -266,6 +268,19 @@ func (me *TencentCloudClient) UseMariadbClient() *mariadb.Client {
 	me.mariadbConn.WithHttpTransport(&LogRoundTripper{})
 
 	return me.mariadbConn
+}
+
+// UseAccountClient returns account client for service
+func (me *TencentCloudClient) UseAccountClient() *account.Client {
+	if me.accountConn != nil {
+		return me.accountConn
+	}
+
+	cpf := me.NewClientProfileTce(300)
+	me.accountConn, _ = account.NewClient(me.CredentialTce, me.Region, cpf)
+	me.accountConn.WithHttpTransport(&LogRoundTripper{})
+
+	return me.accountConn
 }
 
 // UseTkeClient returns tke client for service
