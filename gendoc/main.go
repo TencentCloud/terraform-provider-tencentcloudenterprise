@@ -66,6 +66,10 @@ var productNameMap = map[string]string{
 	"eips":         "Cloud Elastic IP(EIP)",
 	"kms":          "Key Management Service(KMS)",
 	"ngwaf":        "Web Application Firewall(NGWAF)",
+	"ocloud_cwhistle": "Ocloud - CWhistle (Monitoring & Alerting)",
+	"ocloud_cam":   "Ocloud - CAM (Operations Console)",
+	"ocloud_cbs":   "Ocloud - CBS (Underlay Storage)",
+	"ocloud_cvm":   "Ocloud - CVM (Underlay Compute)",
 	"organization": "Tencent Cloud Organization",
 	"redis":        "TencentDB for Redis(crs)",
 	"ssm":          "Secrets Manager(SSM)",
@@ -177,6 +181,12 @@ func getProductPrefix(name string) string {
 	short := strings.TrimPrefix(name, cloudPrefix)
 	if strings.HasPrefix(short, "availability_") {
 		return "availability"
+	}
+	if strings.HasPrefix(short, "ocloud_") {
+		parts := strings.SplitN(short, "_", 3)
+		if len(parts) >= 2 {
+			return parts[0] + "_" + parts[1]
+		}
 	}
 	parts := strings.SplitN(short, "_", 2)
 	if len(parts) > 0 {

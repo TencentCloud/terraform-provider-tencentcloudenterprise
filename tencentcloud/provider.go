@@ -566,6 +566,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -590,26 +591,45 @@ const (
 	PROVIDER_ASSUME_ROLE_SESSION_DURATION = "TENCENTCLOUD_ASSUME_ROLE_SESSION_DURATION"
 	PROVIDER_CSP_DOMAIN                   = "TENCENTCLOUD_CSP_DOMAIN"
 	PROVIDER_COS_DOMAIN                   = "TENCENTCLOUD_COS_DOMAIN"
+	PROVIDER_OCLOUD_SECRET_ID             = "TENCENTCLOUD_OCLOUD_SECRET_ID"
+	PROVIDER_OCLOUD_SECRET_KEY            = "TENCENTCLOUD_OCLOUD_SECRET_KEY"
+	PROVIDER_OCLOUD_SECURITY_TOKEN        = "TENCENTCLOUD_OCLOUD_SECURITY_TOKEN"
+	PROVIDER_OCLOUD_REGION                = "TENCENTCLOUD_OCLOUD_REGION"
+	PROVIDER_OCLOUD_PROTOCOL              = "TENCENTCLOUD_OCLOUD_PROTOCOL"
+	PROVIDER_OCLOUD_DOMAIN                = "TENCENTCLOUD_OCLOUD_DOMAIN"
 )
 
 type TencentCloudClient struct {
-	apiV3Conn *connectivity.TencentCloudClient
+	apiV3Conn  *connectivity.TencentCloudClient
+	ocloudConn *connectivity.TencentCloudClient
+}
+
+// OcloudConn returns the dedicated operations-console (Ocloud) client when configured,
+// otherwise falls back to apiV3Conn (for single-plane TCE-Lite deployments).
+func (c *TencentCloudClient) OcloudConn() *connectivity.TencentCloudClient {
+	if c == nil {
+		return nil
+	}
+	if c.ocloudConn != nil {
+		return c.ocloudConn
+	}
+	return c.apiV3Conn
 }
 
 func Provider() *schema.Provider {
-	return &schema.Provider{
+	p := &schema.Provider{
 		Schema: map[string]*schema.Schema{
 			"secret_id": {
 				Type:        schema.TypeString,
-				Required:    true,
+				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc(PROVIDER_SECRET_ID, nil),
-				Description: "This is the TencentCloud access key. It must be provided, but it can also be sourced from the `TENCENTCLOUD_SECRET_ID` environment variable.",
+				Description: "This is the TencentCloud access key. It must be provided for tenant resources (or single-plane Ocloud usage), and can also be sourced from the `TENCENTCLOUD_SECRET_ID` environment variable.",
 			},
 			"secret_key": {
 				Type:        schema.TypeString,
-				Required:    true,
+				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc(PROVIDER_SECRET_KEY, nil),
-				Description: "This is the TencentCloud secret key. It must be provided, but it can also be sourced from the `TENCENTCLOUD_SECRET_KEY` environment variable.",
+				Description: "This is the TencentCloud secret key. It must be provided for tenant resources (or single-plane Ocloud usage), and can also be sourced from the `TENCENTCLOUD_SECRET_KEY` environment variable.",
 				Sensitive:   true,
 			},
 			"security_token": {
@@ -635,9 +655,59 @@ func Provider() *schema.Provider {
 			},
 			"domain": {
 				Type:        schema.TypeString,
-				Required:    true,
+				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc(PROVIDER_DOMAIN, nil),
-				Description: "The root domain of the API request, Default is `tencentcloudapi.com`.",
+				Description: "The root domain of the API request (e.g. `api3.<env>` for tenant, or `yunapi3.<env>` for single-plane Ocloud).",
+			},
+			"ocloud": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				MaxItems:    1,
+				Description: "Optional operations-console (Ocloud / `yunapi3`) credentials and gateway configuration. When set (or via `TENCENTCLOUD_OCLOUD_*` env vars), `*_ocloud_*` resources and data sources automatically route to this endpoint alongside tenant resources in the same provider block.",
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"secret_id": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Sensitive:   true,
+							DefaultFunc: schema.EnvDefaultFunc(PROVIDER_OCLOUD_SECRET_ID, nil),
+							Description: "Ocloud access key ID. Can also be sourced from `TENCENTCLOUD_OCLOUD_SECRET_ID`.",
+						},
+						"secret_key": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Sensitive:   true,
+							DefaultFunc: schema.EnvDefaultFunc(PROVIDER_OCLOUD_SECRET_KEY, nil),
+							Description: "Ocloud secret access key. Can also be sourced from `TENCENTCLOUD_OCLOUD_SECRET_KEY`.",
+						},
+						"security_token": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Sensitive:   true,
+							DefaultFunc: schema.EnvDefaultFunc(PROVIDER_OCLOUD_SECURITY_TOKEN, nil),
+							Description: "Ocloud temporary security token. Can also be sourced from `TENCENTCLOUD_OCLOUD_SECURITY_TOKEN`.",
+						},
+						"region": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							DefaultFunc: schema.EnvDefaultFunc(PROVIDER_OCLOUD_REGION, nil),
+							Description: "Ocloud region. Defaults to the top-level `region` if omitted.",
+						},
+						"protocol": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							DefaultFunc:  schema.EnvDefaultFunc(PROVIDER_OCLOUD_PROTOCOL, nil),
+							ValidateFunc: validateAllowedStringValue([]string{"HTTP", "HTTPS"}),
+							Description:  "Ocloud API protocol (`HTTP` or `HTTPS`). Defaults to the top-level `protocol` if omitted.",
+						},
+						"domain": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							DefaultFunc: schema.EnvDefaultFunc(PROVIDER_OCLOUD_DOMAIN, nil),
+							Description: "Ocloud API root domain (e.g. `yunapi3.<env>`). Can also be sourced from `TENCENTCLOUD_OCLOUD_DOMAIN`.",
+						},
+					},
+				},
 			},
 			"csp_domain": {
 				Type:        schema.TypeString,
@@ -793,6 +863,21 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_cvm_instance_types":                       dataSourceInstanceTypes(),
 			"tencentcloudenterprise_cvm_instance_vnc_url":                     dataSourceTencentCloudCvmInstanceVncUrl(),
 			"tencentcloudenterprise_cvm_instances":                            dataSourceTencentCloudInstances(),
+			// Operations console (Ocloud) - CAM, CWhistle, CBS & CVM
+			"tencentcloudenterprise_ocloud_cam_users":                      dataSourceTencentCloudOcloudCamUsers(),
+			"tencentcloudenterprise_ocloud_cam_groups":                     dataSourceTencentCloudOcloudCamGroups(),
+			"tencentcloudenterprise_ocloud_cam_policies":                   dataSourceTencentCloudOcloudCamPolicies(),
+			"tencentcloudenterprise_ocloud_cwhistle_rule_groups":              dataSourceTencentCloudOcloudCwhistleRuleGroups(),
+			"tencentcloudenterprise_ocloud_cwhistle_silences":                 dataSourceTencentCloudOcloudCwhistleSilences(),
+			"tencentcloudenterprise_ocloud_cwhistle_routes":                   dataSourceTencentCloudOcloudCwhistleRoutes(),
+			"tencentcloudenterprise_ocloud_cwhistle_templates":                dataSourceTencentCloudOcloudCwhistleTemplates(),
+			"tencentcloudenterprise_ocloud_cwhistle_notice_content_templates": dataSourceTencentCloudOcloudCwhistleNoticeContentTemplates(),
+			"tencentcloudenterprise_ocloud_cbs_storages":                   dataSourceTencentCloudOcloudCbsStorages(),
+			"tencentcloudenterprise_ocloud_cbs_storage_pool_groups":        dataSourceTencentCloudOcloudCbsStoragePoolGroups(),
+			"tencentcloudenterprise_ocloud_cbs_snapshots":                  dataSourceTencentCloudOcloudCbsSnapshots(),
+			"tencentcloudenterprise_ocloud_cvm_instances":                  dataSourceTencentCloudOcloudCvmInstances(),
+			"tencentcloudenterprise_ocloud_cvm_images":                     dataSourceTencentCloudOcloudCvmImages(),
+			"tencentcloudenterprise_ocloud_cvm_hosts":                      dataSourceTencentCloudOcloudCvmHosts(),
 			"tencentcloudenterprise_cvm_instances_modification":               dataSourceTencentCloudCvmInstancesModification(),
 			"tencentcloudenterprise_cvm_instances_set":                        dataSourceTencentCloudInstancesSet(),
 			"tencentcloudenterprise_cvm_key_pairs":                            dataSourceTencentCloudKeyPairs(),
@@ -1036,7 +1121,24 @@ func Provider() *schema.Provider {
 			"tencentcloudenterprise_cam_user_policy_attachment": resourceTencentCloudCamUserPolicyAttachment(),
 			"tencentcloudenterprise_cam_mfa_flag":               resourceTencentCloudCamMfaFlag(),
 			"tencentcloudenterprise_cam_oidc_sso":               resourceTencentCloudCamOIDCSSO(),
-			"tencentcloudenterprise_cam_user_saml_config":       resourceTencentCloudCamUserSamlConfig(),
+			"tencentcloudenterprise_cam_user_saml_config":                 resourceTencentCloudCamUserSamlConfig(),
+			// Operations console (Ocloud) - CAM, CWhistle, CBS & CVM
+			"tencentcloudenterprise_ocloud_cam_user":                      resourceTencentCloudOcloudCamUser(),
+			"tencentcloudenterprise_ocloud_cam_group":                     resourceTencentCloudOcloudCamGroup(),
+			"tencentcloudenterprise_ocloud_cam_group_membership":          resourceTencentCloudOcloudCamGroupMembership(),
+			"tencentcloudenterprise_ocloud_cam_policy":                    resourceTencentCloudOcloudCamPolicy(),
+			"tencentcloudenterprise_ocloud_cam_user_policy_attachment":    resourceTencentCloudOcloudCamUserPolicyAttachment(),
+			"tencentcloudenterprise_ocloud_cam_group_policy_attachment":   resourceTencentCloudOcloudCamGroupPolicyAttachment(),
+			"tencentcloudenterprise_ocloud_cam_user_product_menus":        resourceTencentCloudOcloudCamUserProductMenus(),
+			"tencentcloudenterprise_ocloud_cwhistle_rule_group":              resourceTencentCloudOcloudCwhistleRuleGroup(),
+			"tencentcloudenterprise_ocloud_cwhistle_silence":                 resourceTencentCloudOcloudCwhistleSilence(),
+			"tencentcloudenterprise_ocloud_cwhistle_route":                   resourceTencentCloudOcloudCwhistleRoute(),
+			"tencentcloudenterprise_ocloud_cwhistle_template":                resourceTencentCloudOcloudCwhistleTemplate(),
+			"tencentcloudenterprise_ocloud_cwhistle_notice_content_template": resourceTencentCloudOcloudCwhistleNoticeContentTemplate(),
+			"tencentcloudenterprise_ocloud_cbs_storage":                   resourceTencentCloudOcloudCbsStorage(),
+			"tencentcloudenterprise_ocloud_cbs_storage_attachment":        resourceTencentCloudOcloudCbsStorageAttachment(),
+			"tencentcloudenterprise_ocloud_cbs_snapshot":                  resourceTencentCloudOcloudCbsSnapshot(),
+			"tencentcloudenterprise_ocloud_cvm_instance":                  resourceTencentCloudOcloudCvmInstance(),
 			//"tencentcloudenterprise_cbs_disk_backup":                                resourceTencentCloudCbsDiskBackup(),
 			//"tencentcloudenterprise_cbs_disk_backup_rollback_operation":             resourceTencentCloudCbsDiskBackupRollbackOperation(),
 			"tencentcloudenterprise_cbs_snapshot":                   resourceTencentCloudCbsSnapshot(),
@@ -1456,70 +1558,138 @@ func Provider() *schema.Provider {
 
 		ConfigureContextFunc: providerConfigure,
 	}
+	wrapPlaneGuards(p)
+	return p
 }
 
 func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
-	secretId := d.Get("secret_id").(string)
-	secretKey := d.Get("secret_key").(string)
-	securityToken := d.Get("security_token").(string)
-	region := d.Get("region").(string)
-	protocol := d.Get("protocol").(string)
-	domain := d.Get("domain").(string)
+	secretId := strings.TrimSpace(d.Get("secret_id").(string))
+	secretKey := strings.TrimSpace(d.Get("secret_key").(string))
+	securityToken := strings.TrimSpace(d.Get("security_token").(string))
+	region := strings.TrimSpace(d.Get("region").(string))
+	protocol := strings.TrimSpace(d.Get("protocol").(string))
+	domain := strings.TrimSpace(d.Get("domain").(string))
 	cspDomain := d.Get("csp_domain").(string)
 	cosDomain := d.Get("cos_domain").(string)
-	// standard client
+
 	var tcClient TencentCloudClient
-	tcClient.apiV3Conn = &connectivity.TencentCloudClient{
-		Credential: common.NewTokenCredential(
-			secretId,
-			secretKey,
-			securityToken,
-		),
-		CredentialTce: common2.NewTokenCredential(
-			secretId,
-			secretKey,
-			securityToken,
-		),
-		Region:    region,
-		Protocol:  protocol,
-		Domain:    domain,
-		CspDomain: cspDomain,
-		CosDomain: cosDomain,
+
+	// Top-level client (tenant plane, or single-plane Ocloud for TCE-Lite deployments).
+	if secretId != "" || secretKey != "" || domain != "" {
+		if secretId == "" || secretKey == "" || domain == "" {
+			return nil, diag.Errorf("top-level secret_id, secret_key, and domain must all be specified when configuring the default provider connection")
+		}
+		tcClient.apiV3Conn = &connectivity.TencentCloudClient{
+			Credential: common.NewTokenCredential(
+				secretId,
+				secretKey,
+				securityToken,
+			),
+			CredentialTce: common2.NewTokenCredential(
+				secretId,
+				secretKey,
+				securityToken,
+			),
+			Region:    region,
+			Protocol:  protocol,
+			Domain:    domain,
+			CspDomain: cspDomain,
+			CosDomain: cosDomain,
+		}
 	}
 
-	envRoleArn := os.Getenv(PROVIDER_ASSUME_ROLE_ARN)
-	envSessionName := os.Getenv(PROVIDER_ASSUME_ROLE_SESSION_NAME)
+	// Dedicated Ocloud client from ocloud {} block or TENCENTCLOUD_OCLOUD_* environment variables.
+	var oSecretId, oSecretKey, oSecurityToken, oRegion, oProtocol, oDomain string
+	oBlockPresent := false
+	if rawList, ok := d.Get("ocloud").([]interface{}); ok && len(rawList) == 1 && rawList[0] != nil {
+		oBlockPresent = true
+		oCfg := rawList[0].(map[string]interface{})
+		oSecretId = strings.TrimSpace(oCfg["secret_id"].(string))
+		oSecretKey = strings.TrimSpace(oCfg["secret_key"].(string))
+		oSecurityToken = strings.TrimSpace(oCfg["security_token"].(string))
+		oRegion = strings.TrimSpace(oCfg["region"].(string))
+		oProtocol = strings.TrimSpace(oCfg["protocol"].(string))
+		oDomain = strings.TrimSpace(oCfg["domain"].(string))
+	} else {
+		oSecretId = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_SECRET_ID))
+		oSecretKey = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_SECRET_KEY))
+		oSecurityToken = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_SECURITY_TOKEN))
+		oRegion = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_REGION))
+		oProtocol = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_PROTOCOL))
+		oDomain = strings.TrimSpace(os.Getenv(PROVIDER_OCLOUD_DOMAIN))
+	}
 
-	// get assume role from env
-	if envRoleArn != "" && envSessionName != "" {
-		var assumeRoleSessionDuration int
-		if envSessionDuration := os.Getenv(PROVIDER_ASSUME_ROLE_SESSION_DURATION); envSessionDuration != "" {
-			var err error
-			assumeRoleSessionDuration, err = strconv.Atoi(envSessionDuration)
-			if err != nil {
-				return nil, diag.FromErr(err)
+	if oBlockPresent || oSecretId != "" || oSecretKey != "" || oDomain != "" {
+		if oSecretId == "" || oSecretKey == "" || oDomain == "" {
+			return nil, diag.Errorf("ocloud requires secret_id, secret_key, and domain (set in the `ocloud {}` block or via TENCENTCLOUD_OCLOUD_SECRET_ID / TENCENTCLOUD_OCLOUD_SECRET_KEY / TENCENTCLOUD_OCLOUD_DOMAIN)")
+		}
+		if err := validateOcloudDomain(oDomain, "provider.ocloud"); err != nil {
+			return nil, diag.FromErr(err)
+		}
+		if oRegion == "" {
+			oRegion = region
+		}
+		if oProtocol == "" {
+			oProtocol = protocol
+		}
+		tcClient.ocloudConn = &connectivity.TencentCloudClient{
+			Credential: common.NewTokenCredential(
+				oSecretId,
+				oSecretKey,
+				oSecurityToken,
+			),
+			CredentialTce: common2.NewTokenCredential(
+				oSecretId,
+				oSecretKey,
+				oSecurityToken,
+			),
+			Region:    oRegion,
+			Protocol:  oProtocol,
+			Domain:    oDomain,
+			CspDomain: cspDomain,
+			CosDomain: cosDomain,
+		}
+	}
+
+	if tcClient.apiV3Conn == nil && tcClient.ocloudConn == nil {
+		return nil, diag.Errorf("at least one plane must be configured: set top-level secret_id/secret_key/domain (tenant or single-plane Ocloud) and/or the `ocloud {}` block (or TENCENTCLOUD_OCLOUD_* env vars)")
+	}
+
+	if tcClient.apiV3Conn != nil {
+		envRoleArn := os.Getenv(PROVIDER_ASSUME_ROLE_ARN)
+		envSessionName := os.Getenv(PROVIDER_ASSUME_ROLE_SESSION_NAME)
+
+		// get assume role from env
+		if envRoleArn != "" && envSessionName != "" {
+			var assumeRoleSessionDuration int
+			if envSessionDuration := os.Getenv(PROVIDER_ASSUME_ROLE_SESSION_DURATION); envSessionDuration != "" {
+				var err error
+				assumeRoleSessionDuration, err = strconv.Atoi(envSessionDuration)
+				if err != nil {
+					return nil, diag.FromErr(err)
+				}
+			}
+			if assumeRoleSessionDuration == 0 {
+				assumeRoleSessionDuration = 7200
+			}
+
+			if err := genClientWithSTS(&tcClient, envRoleArn, envSessionName, assumeRoleSessionDuration, ""); err != nil {
+				return nil, diag.Errorf("assume role from environment variables failed: %s", err)
 			}
 		}
-		if assumeRoleSessionDuration == 0 {
-			assumeRoleSessionDuration = 7200
-		}
 
-		if err := genClientWithSTS(&tcClient, envRoleArn, envSessionName, assumeRoleSessionDuration, ""); err != nil {
-			return nil, diag.Errorf("assume role from environment variables failed: %s", err)
-		}
-	}
+		// get assume role from tf config
+		assumeRoleList := d.Get("assume_role").(*schema.Set).List()
+		if len(assumeRoleList) == 1 {
+			assumeRole := assumeRoleList[0].(map[string]interface{})
+			assumeRoleArn := assumeRole["role_arn"].(string)
+			assumeRoleSessionName := assumeRole["session_name"].(string)
+			assumeRoleSessionDuration := assumeRole["session_duration"].(int)
+			assumeRolePolicy := assumeRole["policy"].(string)
 
-	// get assume role from tf config
-	assumeRoleList := d.Get("assume_role").(*schema.Set).List()
-	if len(assumeRoleList) == 1 {
-		assumeRole := assumeRoleList[0].(map[string]interface{})
-		assumeRoleArn := assumeRole["role_arn"].(string)
-		assumeRoleSessionName := assumeRole["session_name"].(string)
-		assumeRoleSessionDuration := assumeRole["session_duration"].(int)
-		assumeRolePolicy := assumeRole["policy"].(string)
-
-		if err := genClientWithSTS(&tcClient, assumeRoleArn, assumeRoleSessionName, assumeRoleSessionDuration, assumeRolePolicy); err != nil {
-			return nil, diag.Errorf("assume role from provider configuration failed: %s", err)
+			if err := genClientWithSTS(&tcClient, assumeRoleArn, assumeRoleSessionName, assumeRoleSessionDuration, assumeRolePolicy); err != nil {
+				return nil, diag.Errorf("assume role from provider configuration failed: %s", err)
+			}
 		}
 	}
 	return &tcClient, nil
