@@ -25,6 +25,7 @@ import (
 	bms "terraform-provider-tencentcloudenterprise/sdk/bms/v20180813"
 	brc "terraform-provider-tencentcloudenterprise/sdk/brc/v20220516"
 	cam "terraform-provider-tencentcloudenterprise/sdk/cam/v20190116"
+	cam20231005 "terraform-provider-tencentcloudenterprise/sdk/cam/v20231005"
 	cbs "terraform-provider-tencentcloudenterprise/sdk/cbs/v20170312"
 	ccn "terraform-provider-tencentcloudenterprise/sdk/ccn/v20170312"
 	cdc "terraform-provider-tencentcloudenterprise/sdk/cdc/v20201214"
@@ -43,8 +44,11 @@ import (
 	dc "terraform-provider-tencentcloudenterprise/sdk/dc/v20180410"
 	dcdb "terraform-provider-tencentcloudenterprise/sdk/dcdb/v20180411"
 	drc "terraform-provider-tencentcloudenterprise/sdk/drc/v20230615"
+	infrastore "terraform-provider-tencentcloudenterprise/sdk/infrastore/v20200630"
 	location "terraform-provider-tencentcloudenterprise/sdk/location/v20191128"
 	ngwaf "terraform-provider-tencentcloudenterprise/sdk/ngwaf/v20180125"
+	ocloudcbs "terraform-provider-tencentcloudenterprise/sdk/ocloud/cbs/v20170312"
+	ocloudopcvm "terraform-provider-tencentcloudenterprise/sdk/ocloud/opcvm/v20190625"
 	open "terraform-provider-tencentcloudenterprise/sdk/open/v20201202"
 	audit "terraform-provider-tencentcloudenterprise/sdk/cloudaudit/v20190304"
 	organization "terraform-provider-tencentcloudenterprise/sdk/organization/v20220508"
@@ -144,6 +148,10 @@ type TencentCloudClient struct {
 	tdmqConn            *tdmq.Client
 	tcrConn             *tcr.Client
 	camConn             *cam.Client
+	cam20231005Conn     *cam20231005.Client
+	infrastoreConn      *infrastore.Client
+	ocloudCbsConn       *ocloudcbs.Client
+	ocloudOpcvmConn     *ocloudopcvm.Client
 	accountConn         *account.Client
 	account20181225Conn *account20181225.Client
 	openConn            *open.Client
@@ -1445,6 +1453,58 @@ func (me *TencentCloudClient) UseAuditClient() *audit.Client {
 	me.auditConn.WithHttpTransport(&LogRoundTripper{})
 
 	return me.auditConn
+}
+
+// UseInfrastoreClient returns infrastore (云哨) client for OSP operations console APIs
+func (me *TencentCloudClient) UseInfrastoreClient() *infrastore.Client {
+	if me.infrastoreConn != nil {
+		return me.infrastoreConn
+	}
+
+	cpf := me.NewClientProfileTce(300)
+	me.infrastoreConn, _ = infrastore.NewClient(me.CredentialTce, me.Region, cpf)
+	me.infrastoreConn.WithHttpTransport(&LogRoundTripper{})
+
+	return me.infrastoreConn
+}
+
+// UseCam20231005Client returns cam v2023-10-05 client for OSP product menu permissions
+func (me *TencentCloudClient) UseCam20231005Client() *cam20231005.Client {
+	if me.cam20231005Conn != nil {
+		return me.cam20231005Conn
+	}
+
+	cpf := me.NewClientProfileTce(300)
+	me.cam20231005Conn, _ = cam20231005.NewClient(me.CredentialTce, me.Region, cpf)
+	me.cam20231005Conn.WithHttpTransport(&LogRoundTripper{})
+
+	return me.cam20231005Conn
+}
+
+// UseOcloudCbsClient returns ocloud CBS (v2017-03-12) client for operations console APIs
+func (me *TencentCloudClient) UseOcloudCbsClient() *ocloudcbs.Client {
+	if me.ocloudCbsConn != nil {
+		return me.ocloudCbsConn
+	}
+
+	cpf := me.NewClientProfileTce(300)
+	me.ocloudCbsConn, _ = ocloudcbs.NewClient(me.CredentialTce, me.Region, cpf)
+	me.ocloudCbsConn.WithHttpTransport(&LogRoundTripper{})
+
+	return me.ocloudCbsConn
+}
+
+// UseOcloudOpcvmClient returns ocloud OPCVM (v2019-06-25) client for operations console APIs
+func (me *TencentCloudClient) UseOcloudOpcvmClient() *ocloudopcvm.Client {
+	if me.ocloudOpcvmConn != nil {
+		return me.ocloudOpcvmConn
+	}
+
+	cpf := me.NewClientProfileTce(300)
+	me.ocloudOpcvmConn, _ = ocloudopcvm.NewClient(me.CredentialTce, me.Region, cpf)
+	me.ocloudOpcvmConn.WithHttpTransport(&LogRoundTripper{})
+
+	return me.ocloudOpcvmConn
 }
 
 func getEnvDefault(key string, defVal int) int {
